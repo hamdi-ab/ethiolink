@@ -478,7 +478,7 @@ export function CreatorsView({
               </nav>
               <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/50">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Addis Active Mesh
+                Creator Directory
               </span>
             </div>
 
@@ -543,7 +543,7 @@ export function CreatorsView({
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/50">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Addis Active Mesh · {allCreators.length} Influencer Partners
+              Creator Directory · {allCreators.length} Influencer Partners
             </span>
             <span className="hidden sm:inline text-xs text-neutral-500 dark:text-neutral-400">
               10% Standard Commission · CBE &amp; Telebirr Instant Payouts
@@ -672,7 +672,7 @@ export function CreatorsView({
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" /> Bot: 5.2%
               </span>
               <span className="flex items-center gap-1 font-mono text-[10px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" /> POS QR: 3.9%
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" /> In-Store QR: 3.9%
               </span>
             </div>
           </div>
@@ -835,7 +835,7 @@ export function CreatorsView({
                 </span>
                 <div className="flex items-center gap-2 text-[11px]">
                   <span className="text-neutral-500">
-                    Live POS Mesh: <strong className="text-neutral-800 dark:text-neutral-200 font-semibold">14 Active Terminals</strong>
+                    Sales recording: <strong className="text-neutral-800 dark:text-neutral-200 font-semibold">Manual merchant entry</strong>
                   </span>
                 </div>
               </div>
@@ -1011,10 +1011,10 @@ export function CreatorsView({
                           </div>
                         </div>
 
-                        {/* Tile 3: In-Store POS Scans */}
+                        {/* Tile 3: In-Store Scans */}
                         <div className="p-2.5 sm:p-3 rounded-xl bg-neutral-50/70 dark:bg-[#101C18] border border-[#D7DED9]/60 dark:border-[#2B4237]/60 space-y-1">
                           <div className="text-[10px] uppercase tracking-wider text-neutral-500 font-label font-semibold">
-                            In-Store POS Scans
+                            In-Store Scans
                           </div>
                           <div className="font-bold text-neutral-950 dark:text-white font-mono text-sm">
                             {creator.posScans} In-Store
@@ -1418,7 +1418,7 @@ export function CreatorsView({
                     <span className="font-bold font-headline text-neutral-900 dark:text-white block">
                       Bole Medhanialem Flagship
                     </span>
-                    <span className="text-[10px] text-neutral-400">Telegram QR &bull; 14 Terminals</span>
+                    <span className="text-[10px] text-neutral-400">Telegram QR &bull; 14 Touchpoints</span>
                   </div>
                   <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">58% Share</span>
                 </div>
@@ -1428,7 +1428,7 @@ export function CreatorsView({
                     <span className="font-bold font-headline text-neutral-900 dark:text-white block">
                       Kazanchis Tech Corridor
                     </span>
-                    <span className="text-[10px] text-neutral-400">Mini-App Deep Link &bull; 8 Terminals</span>
+                    <span className="text-[10px] text-neutral-400">Mini-App Deep Link &bull; 8 Touchpoints</span>
                   </div>
                   <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">24% Share</span>
                 </div>
@@ -1438,7 +1438,7 @@ export function CreatorsView({
                     <span className="font-bold font-headline text-neutral-900 dark:text-white block">
                       Piassa Heritage Roastery
                     </span>
-                    <span className="text-[10px] text-neutral-400">Physical Tasting &bull; 6 Terminals</span>
+                    <span className="text-[10px] text-neutral-400">Physical Tasting &bull; 6 Touchpoints</span>
                   </div>
                   <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">18% Share</span>
                 </div>
@@ -1448,9 +1448,9 @@ export function CreatorsView({
               <div className="pt-2.5 border-t border-neutral-100 dark:border-[#1E3029] flex items-center justify-between text-[11px] text-neutral-500">
                 <span className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Total Regional Mesh
+                  Channel Summary
                 </span>
-                <span className="font-mono font-bold text-neutral-800 dark:text-neutral-200">28 Active Terminals</span>
+                <span className="font-mono font-bold text-neutral-800 dark:text-neutral-200">Manual merchant entry</span>
               </div>
             </div>
           </div>
@@ -1460,7 +1460,7 @@ export function CreatorsView({
         <footer className="pt-8 border-t border-neutral-200/80 dark:border-[#1E3029] text-center text-xs text-neutral-500 space-y-2">
           <div className="flex flex-wrap items-center justify-center gap-4 text-[11px]">
             <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
-              <ShieldCheck className="w-3.5 h-3.5" /> Verified Attribution Guarantee
+              <ShieldCheck className="w-3.5 h-3.5" /> Campaign Attribution Summary
             </span>
             <span>•</span>
             <span className="hover:underline cursor-pointer">Telegram Support Mesh</span>

@@ -675,7 +675,7 @@ export function AdminDashboardView({
                     className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
                   >
                     <Store className="w-3.5 h-3.5" />
-                    <span>Add Verified Merchant</span>
+                    <span>Add Merchant</span>
                   </button>
                 </div>
               </div>
@@ -705,11 +705,11 @@ export function AdminDashboardView({
                   </p>
                 </div>
 
-                {/* Stat 2: Verified Creators */}
+                {/* Stat 2: Creators */}
                 <div className="bg-white dark:bg-[#14211D] border border-slate-200/80 dark:border-[#1E332B] rounded-2xl p-5 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition-all">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-xs font-bold tracking-wide text-slate-500 dark:text-[#9BAAA1] uppercase">
-                      Verified Creators
+                      Creators
                     </span>
                     <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-600 dark:text-blue-400">
                       <Users className="w-4 h-4" />
@@ -744,7 +744,7 @@ export function AdminDashboardView({
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-2 truncate">
-                    {stats.totalSalesCount.toLocaleString()} logs across Telegram &amp; In-Store POS
+                    {stats.totalSalesCount.toLocaleString()} recorded sales across Telegram &amp; In-Store
                   </p>
                 </div>
 
@@ -767,7 +767,7 @@ export function AdminDashboardView({
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-2 truncate">
-                    1 promo code collision, 2 unverified sales
+                    1 promo code collision, 2 flagged sale records
                   </p>
                 </div>
               </div>
@@ -883,7 +883,7 @@ export function AdminDashboardView({
                           <th className="py-3 px-4">Merchant TIN</th>
                           <th className="py-3 px-4">Creators / Campaigns</th>
                           <th className="py-3 px-4 text-right">30d GMV (ETB)</th>
-                          <th className="py-3 px-4">Gateway &amp; POS</th>
+                          <th className="py-3 px-4">Sales Channel</th>
                           <th className="py-3 px-4">Status</th>
                           <th className="py-3 px-4 text-center">Actions</th>
                         </tr>
@@ -914,7 +914,7 @@ export function AdminDashboardView({
                                       <span className="font-bold text-slate-900 dark:text-[#F1F5F1] font-headline">
                                         {brand.name}
                                       </span>
-                                      <span title="Verified Trade License">
+                                      <span title="Trade license on file">
                                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-[#78B99D]" />
                                       </span>
                                     </div>
@@ -958,10 +958,10 @@ export function AdminDashboardView({
                               <td className="py-3.5 px-4">
                                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 dark:text-[#C5DCD6]">
                                   <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                  <span>Telebirr + CBE</span>
+                                  <span>Manual in-store entry</span>
                                 </div>
                                 <span className="text-[10px] text-slate-500 dark:text-[#9BAAA1]">
-                                  POS Terminal #{brand.staffCount || 1} Active
+                                  Sales entry #{brand.staffCount || 1} Not connected
                                 </span>
                               </td>
 
@@ -1032,10 +1032,10 @@ export function AdminDashboardView({
                         <div>
                           <h3 className="text-sm font-bold font-headline text-slate-900 dark:text-[#F1F5F1] flex items-center gap-2">
                             <Receipt className="w-4 h-4 text-emerald-600 dark:text-[#78B99D]" />
-                            <span>Recent POS Transactions</span>
+                            <span>Recent Recorded Sales</span>
                           </h3>
                           <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-0.5">
-                            Latest sales logged by in-store cashiers
+                            Latest sales entered by merchant staff
                           </p>
                         </div>
                         <button
@@ -1088,7 +1088,7 @@ export function AdminDashboardView({
                             <span>Top Campaigns</span>
                           </h3>
                           <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-0.5">
-                            Ranked by verified revenue
+                            Ranked by reported revenue
                           </p>
                         </div>
                         <button
@@ -1129,7 +1129,7 @@ export function AdminDashboardView({
                                   {formatETB(camp.revenueETB)}
                                 </div>
                                 <div className="text-[10px] text-slate-400 dark:text-[#9BAAA1] font-mono mt-0.5">
-                                  {camp.salesCount} orders
+                                  {camp.salesCount} recorded sales
                                 </div>
                               </div>
                             </div>
@@ -1185,9 +1185,9 @@ export function AdminDashboardView({
                         </span>
                       </div>
                       <div className="flex justify-between items-center">
-                        <span className="text-slate-500 dark:text-[#9BAAA1]">POS Terminals:</span>
+                        <span className="text-slate-500 dark:text-[#9BAAA1]">Sales Entry:</span>
                         <span className="text-slate-900 dark:text-[#F1F5F1] font-semibold">
-                          {selectedBrand.staffCount || 3} active registers synced
+                          Manual merchant entry (no POS integration)
                         </span>
                       </div>
                     </div>
@@ -1293,7 +1293,7 @@ export function AdminDashboardView({
                         Escalated Tickets &amp; Attribution Discrepancies
                       </h3>
                       <p className="text-xs text-slate-500 dark:text-[#9BAAA1]">
-                        Automated anomaly detection alerts flagged by POS and Telegram scanners
+                        Automated anomaly detection alerts from campaign activity and recorded sales records
                       </p>
                     </div>
                   </div>
@@ -1326,7 +1326,7 @@ export function AdminDashboardView({
                         )}
                       </div>
                       <p className="text-xs text-slate-600 dark:text-slate-400">
-                        Scanned twice within 28 seconds at Bole POS Register #2. Total Sale: ETB 1,450. Creator credited:{" "}
+                        Recorded twice within 28 seconds at Bole branch. Recorded Sale: ETB 1,450. Attributed to creator:{" "}
                         <strong className="text-slate-800 dark:text-slate-200">@ethio_lifestyle</strong>.
                       </p>
                       <div className="flex items-center gap-4 text-[11px] text-slate-500 dark:text-slate-400 font-medium pt-1">
@@ -1376,7 +1376,7 @@ export function AdminDashboardView({
                           FLAG-ET-899
                         </span>
                         <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                          Unverified Manual Sale Log &gt; ETB 10,000
+                          Unflagged Manual Sale Log &gt; ETB 10,000
                         </span>
                         <span className="text-[10px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300 bg-blue-100 dark:bg-blue-950/60 px-2 py-0.5 rounded">
                           Manual Review
@@ -1411,12 +1411,12 @@ export function AdminDashboardView({
                       </button>
                       <button
                         onClick={() =>
-                          handleDiscrepancyAction("FLAG-ET-899", "VERIFIED", "Bank Verified")
+                          handleDiscrepancyAction("FLAG-ET-899", "VERIFIED", "Marked Reviewed")
                         }
                         className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors flex items-center gap-1 shadow-2xs cursor-pointer"
                       >
                         <Shield className="w-3 h-3" />
-                        <span>Verify with Bank</span>
+                        <span>Mark Reviewed</span>
                       </button>
                       <button
                         onClick={() =>
@@ -1449,7 +1449,7 @@ export function AdminDashboardView({
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Full-funnel attribution across all retail campaigns, creator traffic, and merchant POS registers
+                    Campaign activity attribution across all retail campaigns, creator traffic, and merchant-recorded sales
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1465,16 +1465,16 @@ export function AdminDashboardView({
                 {/* 1. Total Platform GMV */}
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
                   <div className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                    Total Attributed GMV
+                    Total Reported Revenue
                   </div>
                   <div className="text-2xl font-black font-mono text-emerald-700 dark:text-emerald-400 mt-2">
                     {formatETB(analytics.funnel.totalRevenueETB)}
                   </div>
                   <div className="text-xs text-slate-500 dark:text-slate-400 mt-2 flex items-center gap-1.5">
                     <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
-                      100% Verified
+                       Merchant-recorded
                     </span>
-                    <span>POS match</span>
+                    <span>not independently verified</span>
                   </div>
                 </div>
 
@@ -1498,7 +1498,7 @@ export function AdminDashboardView({
                   </div>
                   <div className="text-2xl font-black font-mono text-slate-900 dark:text-slate-100 mt-2">
                     {analytics.funnel.recordedSales}{" "}
-                    <span className="text-sm font-normal text-slate-400">orders</span>
+                    <span className="text-sm font-normal text-slate-400">recorded sales</span>
                   </div>
                   <div className="text-xs text-slate-500 dark:text-slate-400 mt-2">
                     Across {stats.activeCampaigns} active campaigns
@@ -1628,7 +1628,7 @@ export function AdminDashboardView({
                     </div>
                   </div>
 
-                  {/* Stage 4: Attributed POS Sales */}
+                  {/* Stage 4: Recorded Sales */}
                   <div className="relative p-4.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-transparent hover:border-slate-200 dark:hover:border-slate-700/60 transition-all space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300">
@@ -1643,10 +1643,10 @@ export function AdminDashboardView({
                         {analytics.funnel.recordedSales.toLocaleString()}
                       </div>
                       <div className="text-xs font-bold text-slate-700 dark:text-slate-300 mt-0.5">
-                        Attributed POS Sales
+                        Recorded Sales
                       </div>
                       <div className="text-[11px] text-slate-400 mt-1">
-                        Verified transactions at merchant cashiers
+                        Sales entered by merchant staff
                       </div>
                     </div>
                     <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
@@ -1880,7 +1880,7 @@ export function AdminDashboardView({
                               {formatETB(camp.revenueETB)}
                             </div>
                             <div className="text-[10px] text-slate-400 font-mono">
-                              {camp.salesCount} orders
+                              {camp.salesCount} recorded sales
                             </div>
                           </div>
                         </div>
@@ -1930,7 +1930,7 @@ export function AdminDashboardView({
                               {formatETB(creator.attributedRevenueETB)}
                             </div>
                             <div className="text-[10px] text-slate-400 font-mono">
-                              {creator.attributedSalesCount} orders
+                              {creator.attributedSalesCount} recorded sales
                             </div>
                           </div>
                         </div>
@@ -1951,7 +1951,7 @@ export function AdminDashboardView({
                     Recorded Sales Audit Trail
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Immutable record of merchant transactions matching POS receipts with influencer attribution
+                    Immutable record of merchant-entered sales and campaign attribution
                   </p>
                 </div>
                 <div className="relative w-full sm:w-72">
@@ -2125,7 +2125,7 @@ export function AdminDashboardView({
                               })
                             }
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer shadow-2xs"
-                            title="Generate POS QR Code & Telegram deep link"
+                            title="Generate campaign QR code & Telegram deep link"
                           >
                             <QrCode className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                             <span>QR &amp; Share</span>
@@ -3016,15 +3016,15 @@ export function AdminDashboardView({
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="font-headline font-bold text-base text-slate-900 dark:text-slate-100">
-                        Real-Time Attribution Ledger &amp; Audit Trail
+                        Recorded Sales &amp; Campaign Activity Ledger
                       </h3>
                       <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-mono font-medium bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-ping"></span>
-                        <span>Live Socket</span>
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+                        <span>Stored records</span>
                       </span>
                     </div>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Cryptographically signed immutable events from Bole, Kazanchis, and Sarbet retail endpoints.
+                      Merchant-entered sales records and campaign telemetry events from registered brands.
                     </p>
                   </div>
                   <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
@@ -3050,8 +3050,8 @@ export function AdminDashboardView({
                   </div>
                   <div className="md:col-span-3">
                     <select className="w-full py-1.5 pl-3 pr-7 text-xs text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none">
-                      <option>All Statuses (Verified, Flagged, Blocked)</option>
-                      <option>Verified Only</option>
+                      <option>All Statuses (Recorded, Flagged, Blocked)</option>
+                      <option>Recorded Only</option>
                       <option>Flagged Anomaly</option>
                       <option>Blocked Fraud</option>
                     </select>
@@ -3059,7 +3059,7 @@ export function AdminDashboardView({
                   <div className="md:col-span-2">
                     <select className="w-full py-1.5 pl-3 pr-7 text-xs text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none">
                       <option>All Channels</option>
-                      <option>In-Store POS</option>
+                      <option>In-Store Sales Entry</option>
                       <option>Telegram Channel</option>
                       <option>Phone Call Track</option>
                     </select>
@@ -3093,7 +3093,7 @@ export function AdminDashboardView({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs font-body">
-                      {/* Row 1: Sheba Coffee Verified */}
+                      {/* Row 1: Sheba Coffee Recorded */}
                       <tr className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                         <td className="py-3.5 px-4 font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                           TX-89201
@@ -3112,7 +3112,7 @@ export function AdminDashboardView({
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
                             <Store className="w-3 h-3 text-slate-500" />
-                            <span>In-Store POS</span>
+                            <span>In-Store Sales Entry</span>
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-right font-mono font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
@@ -3127,7 +3127,7 @@ export function AdminDashboardView({
                         <td className="py-3.5 px-4 text-center whitespace-nowrap">
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
-                            <span>Verified</span>
+                            <span>Recorded</span>
                           </span>
                         </td>
                         <td className="py-3.5 px-3 text-right whitespace-nowrap">
@@ -3137,7 +3137,7 @@ export function AdminDashboardView({
                         </td>
                       </tr>
 
-                      {/* Row 2: Zoma Leather Telegram Verified */}
+                      {/* Row 2: Zoma Leather Telegram Recorded */}
                       <tr className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
                         <td className="py-3.5 px-4 font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                           TX-89200
@@ -3171,7 +3171,7 @@ export function AdminDashboardView({
                         <td className="py-3.5 px-4 text-center whitespace-nowrap">
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
-                            <span>Verified</span>
+                            <span>Recorded</span>
                           </span>
                         </td>
                         <td className="py-3.5 px-3 text-right whitespace-nowrap">
@@ -3215,7 +3215,7 @@ export function AdminDashboardView({
                         <td className="py-3.5 px-4 text-center whitespace-nowrap">
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
-                            <span>Verified</span>
+                            <span>Recorded</span>
                           </span>
                         </td>
                         <td className="py-3.5 px-3 text-right whitespace-nowrap">
@@ -3246,7 +3246,7 @@ export function AdminDashboardView({
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
                             <Store className="w-3 h-3 text-slate-500" />
-                            <span>In-Store POS</span>
+                            <span>In-Store Sales Entry</span>
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-right font-mono font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
@@ -3295,11 +3295,11 @@ export function AdminDashboardView({
                 </div>
               </div>
 
-              {/* Section 3: Security & Gateway Watchdog (Addis Nodes) */}
+              {/* Section 3: Security & Data Governance Watchdog */}
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-headline">
-                    Security &amp; Gateway Watchdog (Addis Nodes)
+                    Security &amp; Data Governance Watchdog
                   </h2>
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                     Subsystem Status: Nominal
@@ -3371,15 +3371,15 @@ export function AdminDashboardView({
                         </span>
                       </div>
                       <div className="flex justify-between items-center text-slate-600 dark:text-slate-400 mt-1">
-                        <span>Receipt verification:</span>
+                        <span>Receipt matching:</span>
                         <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                          Strict Match
+                          Manual entry
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Watchdog 3: Telebirr Merchant Gateway */}
+                  {/* Watchdog 3: Merchant Settlement Reporting */}
                   <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2.5">
@@ -3388,35 +3388,34 @@ export function AdminDashboardView({
                         </div>
                         <div>
                           <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 font-headline">
-                            Telebirr Merchant GW
+                            Settlement Reporting
                           </h4>
                           <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-                            Addis Ababa Core API
+                            Merchant-reported sales only
                           </p>
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                        <span className="h-1 w-1 rounded-full bg-emerald-500"></span>
-                        <span>124ms</span>
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                        <span>Manual</span>
                       </span>
                     </div>
                     <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
                       <div className="flex justify-between items-center text-slate-600 dark:text-slate-400">
-                        <span>OAuth2 Token:</span>
-                        <span className="font-mono font-medium text-emerald-600 dark:text-emerald-400">
-                          Valid (42m left)
+                        <span>Payment integration:</span>
+                        <span className="font-mono font-medium text-slate-800 dark:text-slate-200">
+                          Not connected
                         </span>
                       </div>
                       <div className="flex justify-between items-center text-slate-600 dark:text-slate-400 mt-1">
-                        <span>Settlement sync:</span>
+                        <span>Reconciliation:</span>
                         <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
-                          Auto-Reconcile
+                          Manual review
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Watchdog 4: CBE Birr Webhook Engine */}
+                  {/* Watchdog 4: Bank Feed Status */}
                   <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs hover:border-slate-300 dark:hover:border-slate-700 transition-colors">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2.5">
@@ -3425,28 +3424,28 @@ export function AdminDashboardView({
                         </div>
                         <div>
                           <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 font-headline">
-                            CBE Birr Engine
+                            Bank Feed Status
                           </h4>
                           <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-                            Commercial Bank Webhooks
+                            No automated bank feeds
                           </p>
                         </div>
                       </div>
-                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                        Synchronized
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                        Not configured
                       </span>
                     </div>
                     <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
                       <div className="flex justify-between items-center text-slate-600 dark:text-slate-400">
-                        <span>Engine Heartbeat:</span>
+                        <span>Report source:</span>
                         <span className="font-mono font-medium text-slate-800 dark:text-slate-200">
-                          1s ago
+                          Merchant entry
                         </span>
                       </div>
                       <div className="flex justify-between items-center text-slate-600 dark:text-slate-400 mt-1">
-                        <span>Signature validation:</span>
-                        <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                          HMAC-SHA256
+                        <span>Bank integration:</span>
+                        <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                          Not connected
                         </span>
                       </div>
                     </div>

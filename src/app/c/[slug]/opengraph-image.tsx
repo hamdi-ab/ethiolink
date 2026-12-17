@@ -21,7 +21,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     console.error("OG Image: failed to fetch campaign", err);
   }
 
-  const brandName = campaign?.brand?.name || "Verified Merchant";
+  const brandName = campaign?.brand?.name || "EthioLink Partner";
   const campaignName = campaign?.name || "Exclusive Promotion";
   const promoCode = campaign?.promoCode || "ETHIOLINK";
 
@@ -85,7 +85,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
               fontWeight: 700,
             }}
           >
-            <span>Verified Retail Partner • Addis Ababa</span>
+            <span>Retail Partner • Addis Ababa</span>
           </div>
         </div>
 

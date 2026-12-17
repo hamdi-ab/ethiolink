@@ -35,12 +35,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const SORT_FIELD_OPTIONS: { field: CampaignComparisonSortField; label: string }[] = [
-  { field: "revenue", label: "Gross Revenue (ETB)" },
-  { field: "conversionRate", label: "Conversion Rate (CVR %)" },
+  { field: "revenue", label: "Reported Revenue (ETB)" },
+  { field: "conversionRate", label: "Recorded Sales Rate (%)" },
   { field: "clickThroughRate", label: "Click-Through Rate (CTR %)" },
-  { field: "salesCount", label: "Total Redemptions" },
+  { field: "salesCount", label: "Recorded Sales" },
   { field: "pageViews", label: "Page Views" },
-  { field: "aov", label: "Average Order Value (AOV)" },
+  { field: "aov", label: "Average Recorded Sale (ETB)" },
 ];
 
 interface CampaignComparisonMatrixProps {
@@ -110,7 +110,7 @@ export function CampaignComparisonMatrix({
             Comparative Campaign Matrix
           </h3>
           <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-1 max-w-md mx-auto">
-            No active campaigns found. Create campaigns to unlock cross-campaign cohort benchmarking, efficiency ratios, and omnichannel performance analysis.
+            No active campaigns found. Create campaigns to compare your own campaigns using campaign activity and merchant-recorded sales.
           </p>
         </div>
         {onOpenCreateCampaignModal ? (
@@ -141,7 +141,7 @@ export function CampaignComparisonMatrix({
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 dark:bg-[#193629] text-emerald-700 dark:text-[#83D1A5] border border-emerald-200 dark:border-[#264D3A] uppercase tracking-wider">
-                PRD FR-031 Benchmarking
+                PRD FR-031 Comparison
               </span>
               <span className="text-xs text-slate-400 dark:text-[#9BAAA1] font-mono">
                 {campaigns.length} Active Campaigns
@@ -152,7 +152,7 @@ export function CampaignComparisonMatrix({
               <span>Comparative Performance Matrix</span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-0.5">
-              Side-by-side performance benchmarking across funnel stages, efficiency rates, and channel distribution
+              Side-by-side comparison across your own campaigns using campaign activity and merchant-recorded sales
             </p>
           </div>
 
@@ -251,7 +251,7 @@ export function CampaignComparisonMatrix({
           <div className="pt-5 space-y-3">
             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#9BAAA1] flex items-center gap-1.5">
               <Award className="w-3.5 h-3.5 text-amber-500" />
-              <span>Cohort Benchmark Leaders ({brandName})</span>
+              <span>Campaign Leaders ({brandName})</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -259,7 +259,7 @@ export function CampaignComparisonMatrix({
               <div className="p-3.5 rounded-xl bg-indigo-50/50 dark:bg-[#101C18] border border-indigo-100 dark:border-[#26372F] flex items-center justify-between">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-[#93C5FD]">
-                    Top Converting (CVR)
+                    Top Recorded Sales Rate
                   </span>
                   <div className="text-sm font-bold text-slate-900 dark:text-[#F1F5F1] truncate max-w-[160px] mt-0.5">
                     {benchmarks.topConvertingCampaign.campaignName}
@@ -280,7 +280,7 @@ export function CampaignComparisonMatrix({
               <div className="p-3.5 rounded-xl bg-emerald-50/50 dark:bg-[#101C18] border border-emerald-100 dark:border-[#26372F] flex items-center justify-between">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-[#83D1A5]">
-                    Gross Revenue Leader
+                    Reported Revenue Leader
                   </span>
                   <div className="text-sm font-bold text-slate-900 dark:text-[#F1F5F1] truncate max-w-[160px] mt-0.5">
                     {benchmarks.revenueLeader.campaignName}
@@ -347,7 +347,7 @@ export function CampaignComparisonMatrix({
           <div className="pt-4 flex items-center justify-between text-xs text-slate-500 dark:text-[#9BAAA1] bg-slate-50 dark:bg-[#101C18] p-3 rounded-xl mt-4 border border-slate-200/80 dark:border-[#26372F]">
             <span className="flex items-center gap-1.5">
               <Info className="w-4 h-4 text-emerald-600 dark:text-[#78B99D]" />
-              Comparative cohort benchmarking activates when 2 or more campaigns are active.
+              Comparative cohort analysis activates when 2 or more campaigns are active.
             </span>
             {onOpenCreateCampaignModal ? (
               <button
@@ -375,10 +375,10 @@ export function CampaignComparisonMatrix({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-[#26372F] pb-3">
             <div>
               <h3 className="font-headline font-bold text-base text-slate-900 dark:text-[#F1F5F1]">
-                Multi-Campaign Efficiency Matrix
+                Multi-Campaign Comparison Matrix
               </h3>
               <p className="text-xs text-slate-500 dark:text-[#9BAAA1]">
-                Standardized side-by-side comparison across all 5 funnel stages and omnichannel contact preferences
+                Standardized side-by-side comparison of campaign activity and merchant-recorded sales across your own campaigns
               </p>
             </div>
             <div className="text-xs text-slate-400 dark:text-[#9BAAA1] font-mono">
@@ -400,10 +400,10 @@ export function CampaignComparisonMatrix({
                     Action Clicks &bull; CTR
                   </th>
                   <th className="py-3 px-3 text-right cursor-pointer select-none" onClick={() => toggleSort("conversionRate")}>
-                    Orders &bull; CVR
+                    Recorded Sales &bull; Rate
                   </th>
                   <th className="py-3 px-3 text-right cursor-pointer select-none" onClick={() => toggleSort("revenue")}>
-                    Gross Sales (ETB)
+                    Reported Revenue (ETB)
                   </th>
                   <th className="py-3 px-3 text-right cursor-pointer select-none" onClick={() => toggleSort("aov")}>
                     AOV (ETB)
@@ -479,7 +479,7 @@ export function CampaignComparisonMatrix({
                           {camp.salesCount.toLocaleString()}
                         </div>
                         <div className="text-[11px] font-mono font-bold text-indigo-700 dark:text-[#93C5FD]">
-                          {camp.salesConversionRate}% CVR
+                          {camp.salesConversionRate}% recorded sales rate
                         </div>
                       </td>
 
@@ -580,10 +580,10 @@ export function CampaignComparisonMatrix({
             <div>
               <h3 className="font-headline font-bold text-base text-slate-900 dark:text-[#F1F5F1] flex items-center gap-2">
                 <Scale className="w-4 h-4 text-emerald-600 dark:text-[#78B99D]" />
-                <span>Head-to-Head Campaign Benchmark</span>
+                <span>Head-to-Head Campaign Comparison</span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-0.5">
-                Direct comparative scorecard across conversion metrics and channel adoption
+                Direct comparative scorecard across campaign activity and recorded sales
               </p>
             </div>
 
@@ -718,25 +718,25 @@ export function CampaignComparisonMatrix({
               {/* Core Metrics */}
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <span className="text-slate-500 dark:text-[#9BAAA1]">Gross Sales:</span>
+                  <span className="text-slate-500 dark:text-[#9BAAA1]">Reported Revenue:</span>
                   <div className="font-mono font-black text-base text-emerald-700 dark:text-[#83D1A5]">
                     {formatETB(campaignA.totalRevenueETB)}
                   </div>
                 </div>
                 <div>
-                  <span className="text-slate-500 dark:text-[#9BAAA1]">Conversion Rate:</span>
+                  <span className="text-slate-500 dark:text-[#9BAAA1]">Recorded Sales Rate:</span>
                   <div className="font-mono font-black text-base text-slate-900 dark:text-[#F1F5F1]">
-                    {campaignA.salesConversionRate}% CVR
+                    {campaignA.salesConversionRate}%
                   </div>
                 </div>
                 <div>
-                  <span className="text-slate-500 dark:text-[#9BAAA1]">In-Store Orders:</span>
+                  <span className="text-slate-500 dark:text-[#9BAAA1]">Recorded Sales:</span>
                   <div className="font-mono font-bold text-sm text-slate-800 dark:text-[#F1F5F1]">
-                    {campaignA.salesCount} redemptions
+                    {campaignA.salesCount} recorded
                   </div>
                 </div>
                 <div>
-                  <span className="text-slate-500 dark:text-[#9BAAA1]">Average Order Value:</span>
+                  <span className="text-slate-500 dark:text-[#9BAAA1]">Average Recorded Sale:</span>
                   <div className="font-mono font-bold text-sm text-slate-800 dark:text-[#F1F5F1]">
                     {formatETB(campaignA.aovETB)}
                   </div>
@@ -774,25 +774,25 @@ export function CampaignComparisonMatrix({
               {/* Core Metrics */}
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <span className="text-slate-500 dark:text-[#9BAAA1]">Gross Sales:</span>
+                  <span className="text-slate-500 dark:text-[#9BAAA1]">Reported Revenue:</span>
                   <div className="font-mono font-black text-base text-indigo-700 dark:text-[#93C5FD]">
                     {formatETB(campaignB.totalRevenueETB)}
                   </div>
                 </div>
                 <div>
-                  <span className="text-slate-500 dark:text-[#9BAAA1]">Conversion Rate:</span>
+                  <span className="text-slate-500 dark:text-[#9BAAA1]">Recorded Sales Rate:</span>
                   <div className="font-mono font-black text-base text-slate-900 dark:text-[#F1F5F1]">
-                    {campaignB.salesConversionRate}% CVR
+                    {campaignB.salesConversionRate}%
                   </div>
                 </div>
                 <div>
-                  <span className="text-slate-500 dark:text-[#9BAAA1]">In-Store Orders:</span>
+                  <span className="text-slate-500 dark:text-[#9BAAA1]">Recorded Sales:</span>
                   <div className="font-mono font-bold text-sm text-slate-800 dark:text-[#F1F5F1]">
-                    {campaignB.salesCount} redemptions
+                    {campaignB.salesCount} recorded
                   </div>
                 </div>
                 <div>
-                  <span className="text-slate-500 dark:text-[#9BAAA1]">Average Order Value:</span>
+                  <span className="text-slate-500 dark:text-[#9BAAA1]">Average Recorded Sale:</span>
                   <div className="font-mono font-bold text-sm text-slate-800 dark:text-[#F1F5F1]">
                     {formatETB(campaignB.aovETB)}
                   </div>
@@ -872,15 +872,15 @@ export function CampaignComparisonMatrix({
         </div>
       )}
 
-      {/* Attribution Methodology & Benchmarking Transparency Note (PRD FR-031, FR-025, FR-029) */}
+      {/* Attribution Methodology & Comparison Transparency Note (PRD FR-031, FR-025, FR-029) */}
       <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#101C18] border border-slate-200/80 dark:border-[#26372F] text-xs text-slate-600 dark:text-[#9BAAA1] flex items-start gap-3">
         <Info className="w-4 h-4 text-emerald-600 dark:text-[#78B99D] shrink-0 mt-0.5" />
         <div className="leading-relaxed space-y-1">
           <span className="font-bold text-slate-800 dark:text-[#F1F5F1] block">
-            Benchmarking Methodology &amp; Attribution Disclaimers (PRD FR-031, FR-025, FR-029):
+            Comparison Methodology &amp; Attribution Disclaimers (PRD FR-031, FR-025, FR-029):
           </span>
           <p>
-            Campaigns are compared across standard cumulative timeframes using uniform 15-minute telemetry deduplication. Conversions represent merchant-recorded in-store POS redemptions, not automated bank/card clearance. Event progressions reflect aggregate touchpoint interactions and do not imply 100% deterministic individual consumer journeys. Gross revenue reflects reported transaction value before merchant cost of goods or profit.
+            Comparisons are limited to campaigns belonging to this business, using stored campaign activity and uniform 15-minute telemetry deduplication. Recorded sales and reported revenue are entered by merchant staff and are not independently verified by EthioLink. Event progressions reflect aggregate touchpoint interactions and do not imply 100% deterministic individual consumer journeys. Reported revenue reflects the merchant-reported sale value before cost of goods, taxes, or profit.
           </p>
         </div>
       </div>

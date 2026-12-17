@@ -228,7 +228,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
       setIsSubmittingPayout(false);
       setIsPayoutModalOpen(false);
       toast.success(
-        "Instant Telebirr Payout request submitted! Batch processing queued for Telebirr settlement."
+        "Payout request recorded. Settlement timing is handled directly between the brand and creator per terms."
       );
     }, 600);
   };
@@ -288,7 +288,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-[#9BAAA1] truncate flex items-center gap-1.5 mt-0.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Addis Ababa Partner · Live attribution mesh active</span>
+                  <span>Addis Ababa Partner · Merchant-recorded campaign activity</span>
                 </p>
               </div>
             </div>
@@ -434,7 +434,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                         <div className="flex items-center gap-1.5">
                           <span className="w-2 h-2 rounded-full bg-emerald-500" />
                           <span className="text-slate-600 dark:text-slate-400 font-medium">
-                            In-Store POS: <strong className="text-slate-800 dark:text-slate-200">35%</strong>
+                            In-Store: <strong className="text-slate-800 dark:text-slate-200">35%</strong>
                           </span>
                         </div>
                       </div>
@@ -488,7 +488,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                       {displayCampaigns[0].brandName} &bull; {displayCampaigns[0].campaignName}
                     </h3>
                     <p className="text-xs text-emerald-100/80 leading-relaxed">
-                      {displayCampaigns[0].description} Follower promo code <strong className="font-mono text-emerald-300">{displayCampaigns[0].promoCode}</strong> is actively syncing with cashier point-of-sale registers across Bole and Kazanchis.
+                      {displayCampaigns[0].description} Follower promo code <strong className="font-mono text-emerald-300">{displayCampaigns[0].promoCode}</strong> is recorded by participating merchants across Bole and Kazanchis.
                     </p>
                   </div>
 
@@ -521,11 +521,11 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-[#162C26] pb-3 shrink-0">
                       <div className="flex items-center gap-2">
                         <span className="font-headline font-bold text-sm text-slate-900 dark:text-white">
-                          Live Attributed Commission Stream
+                          Attributed Commission Stream
                         </span>
                         <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          <span>Real-time sync</span>
+                          <span>Campaign activity</span>
                         </span>
                       </div>
 
@@ -581,10 +581,10 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                               <div>
                                 <div className="flex items-center gap-2">
                                   <span className="font-headline font-semibold text-xs text-slate-900 dark:text-white">
-                                    Bole Flagship Roastery POS
+                                    Bole Flagship Roastery
                                   </span>
                                   <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
-                                    Verified POS receipt
+                                    Recorded in-store sale
                                   </span>
                                 </div>
                                 <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-0.5">
@@ -635,10 +635,10 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                               <div>
                                 <div className="flex items-center gap-2">
                                   <span className="font-headline font-semibold text-xs text-slate-900 dark:text-white">
-                                    Kazanchis Branch POS
+                                    Kazanchis Branch
                                   </span>
                                   <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
-                                    Verified POS receipt
+                                    Recorded in-store sale
                                   </span>
                                 </div>
                                 <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-0.5">
@@ -686,9 +686,9 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                           const getActDetails = () => {
                             if (act.type === "SALE") {
                               return {
-                                title: "In-Store POS Sale Verified",
-                                subtitle: `Cashier checkout scan · Sale: ETB ${(act.amountETB || 0).toLocaleString()}`,
-                                badge: "Verified POS Receipt",
+                                title: "In-Store Sale Recorded",
+                                subtitle: `Merchant-recorded sale · ETB ${(act.amountETB || 0).toLocaleString()}`,
+                                badge: "Recorded Sale",
                                 badgeColor: "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300",
                                 icon: Receipt,
                                 iconColor: "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300",
@@ -799,7 +799,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                       <div className="p-3 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/40 rounded-xl text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
                         <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0 mt-0.5">💡</span>
                         <p>
-                          <strong className="font-semibold">Addis Creator Tip:</strong> Telegram in-store tasting vouchers convert <strong>2.4x faster</strong> when paired with QR codes for Bole &amp; Kazanchis.
+                          <strong className="font-semibold">Addis Creator Tip:</strong> Telegram in-store tasting vouchers can be paired with campaign QR codes for Bole &amp; Kazanchis.
                         </p>
                       </div>
 
@@ -807,11 +807,11 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                       <div className="pt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-[#9BAAA1] border-t border-slate-100 dark:border-[#162C26]">
                         <span className="flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-slate-400" />
-                          <span>Showing {filteredActivity.length || 4} verified attribution signals</span>
+                          <span>Showing {filteredActivity.length || 4} campaign activity signals</span>
                         </span>
                         <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium text-[10px]">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          <span>Live sync active</span>
+                          <span>Sample activity</span>
                         </span>
                       </div>
                     </div>
@@ -826,7 +826,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                         <h2 className="font-headline font-bold text-base text-slate-900 dark:text-white">
                           Settlement &amp; Wallet Accounts
                         </h2>
-                        <span className="text-[11px] text-slate-500 dark:text-[#9BAAA1]">Instant routing</span>
+                        <span className="text-[11px] text-slate-500 dark:text-[#9BAAA1]">Payout method on file</span>
                       </div>
 
                       {/* Telebirr Mobile Wallet */}
@@ -931,20 +931,20 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                           className="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-headline text-xs font-semibold rounded-xl flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
                         >
                           <Bolt className="w-3.5 h-3.5" />
-                          <span>Request Instant Telebirr Transfer</span>
+                          <span>Request Payout Transfer</span>
                         </button>
                       </div>
                     </div>
 
                     <div className="space-y-3 pt-3">
-                      {/* NBE Direct Settlement Guarantee */}
+                      {/* Settlement Terms */}
                       <div className="p-3.5 rounded-xl bg-slate-50/60 dark:bg-[#081512] border border-slate-200 dark:border-[#1A332C] space-y-1.5 text-xs">
                         <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold">
                           <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                          <span>NBE-Compliant Settlement Rails</span>
+                          <span>Settlement Terms</span>
                         </div>
                         <p className="text-[11px] text-slate-500 dark:text-[#9BAAA1] leading-relaxed">
-                          Disbursements settle directly to mobile wallets via National Bank of Ethiopia authorized payment switches. Zero platform withholding fee.
+                          Payouts and financial disbursements are settled directly between business partners and creators per their agreed terms. EthioLink does not process payments or withhold fees.
                         </p>
                       </div>
 
@@ -977,7 +977,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                     Brand Campaigns &amp; Partnerships
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-[#9BAAA1] mt-0.5">
-                    Active creator attribution deals, commission terms, follower promo codes, and merchant POS sync.
+                    Active creator attribution deals, commission terms, follower promo codes, and merchant-recorded sales.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1149,7 +1149,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                       </div>
 
                       <p className="text-xs text-slate-600 dark:text-[#9BAAA1] leading-relaxed">
-                        Deploy printable acrylic table tents at merchant checkout registers. In-store shoppers scan your QR code directly at cashier payment for verified attribution.
+                        Deploy printable acrylic table tents at merchant checkout registers. In-store shoppers scan your QR code directly at cashier payment for campaign attribution.
                       </p>
 
                       <div className="bg-gradient-to-br from-[#102F2B] to-[#0A1F1C] dark:from-[#081512] dark:to-[#040C0A] rounded-xl p-3 border border-emerald-500/20 text-white flex items-center justify-between gap-3">
@@ -1220,7 +1220,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                       </div>
 
                       <p className="text-xs text-slate-600 dark:text-[#9BAAA1] leading-relaxed">
-                        Verified merchants seeking Tier 1 creators for Telegram attribution and in-store promotions in Bole &amp; Kazanchis.
+                        Merchants seeking Tier 1 creators for Telegram attribution and in-store promotions in Bole &amp; Kazanchis.
                       </p>
 
                       <div className="space-y-2">
@@ -1270,7 +1270,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                 )}
               </div>
 
-              {/* In-Store Cashier POS Verification Guide Card */}
+              {/* In-Store Promo Code Recording Guide Card */}
               <div className="bg-white dark:bg-[#0E1D19] rounded-2xl p-6 border border-[#D7DED9]/90 dark:border-[#1A332C] shadow-xs space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold">
@@ -1278,10 +1278,10 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                   </div>
                   <div>
                     <h3 className="font-headline font-bold text-base text-slate-900 dark:text-white">
-                      How In-Store Cashier POS Attribution Works
+                      How In-Store Promo Code Recording Works
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-[#9BAAA1]">
-                      Real-time omnichannel attribution mesh connecting online Telegram channels with retail checkout registers.
+                      Campaign tracking connecting online Telegram channels with merchant-recorded in-store sales.
                     </p>
                   </div>
                 </div>
@@ -1307,7 +1307,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                       Cashier Enters Code at Checkout
                     </h4>
                     <p className="text-[11px] text-slate-500 dark:text-[#9BAAA1] leading-relaxed">
-                      The cashier applies your code into the merchant&apos;s point-of-sale terminal, applying follower discount immediately.
+                      The cashier applies your code at checkout and the merchant records the sale in EthioLink.
                     </p>
                   </div>
 
@@ -1316,10 +1316,10 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                       3
                     </div>
                     <h4 className="font-semibold text-xs text-slate-900 dark:text-white">
-                      Instant Payout Commission Logged
+                      Commission Recorded
                     </h4>
                     <p className="text-[11px] text-slate-500 dark:text-[#9BAAA1] leading-relaxed">
-                      EthioLink attributes 10% commission to your account, live syncing to your activity stream for Telebirr settlement.
+                      EthioLink records the campaign attribution in your activity stream; commission terms and payout settlement are handled directly with the brand.
                     </p>
                   </div>
                 </div>
@@ -1666,16 +1666,16 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D7DED9]/80 dark:border-[#1A332C] pb-4">
                 <div>
                   <h2 className="font-headline font-bold text-xl sm:text-2xl text-slate-900 dark:text-white tracking-tight">
-                    Telebirr &amp; CBE Settlement Console
+                    Payout &amp; Settlement Console
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-[#9BAAA1] mt-0.5">
-                    Direct mobile wallet disbursements, automated batch schedules, and TIN-compliant tax statements.
+                    Payout request tracking and settlement notes. Disbursements are handled directly between business partners and creators per terms.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>EthSwitch Rails Live</span>
+                  <span className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-emerald-950/60 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                    <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                    <span>Manual settlement</span>
                   </span>
                   <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-slate-100 dark:bg-[#10231D] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-[#1A332C]">
                     0% Platform Fee
@@ -1729,7 +1729,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                     </span>
                   </div>
                   <span className="text-[11px] text-slate-400 block mt-2">
-                    Telebirr Merchant API Rails
+                    Telebirr payout method on file
                   </span>
                 </div>
 
@@ -1746,7 +1746,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                     </span>
                   </div>
                   <span className="text-[11px] text-slate-400 block mt-2">
-                    Direct-to-Wallet Guarantee
+                    Per agreed terms
                   </span>
                 </div>
               </div>
@@ -1758,7 +1758,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                   <div className="bg-white dark:bg-[#0E1D19] rounded-2xl p-6 border border-[#D7DED9]/90 dark:border-[#1A332C] shadow-xs space-y-4">
                     <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#162C26]">
                       <h3 className="font-headline font-bold text-base text-slate-900 dark:text-white">
-                        Connected Payment Methods
+                        Payout Methods on File
                       </h3>
                       <span className="text-xs text-slate-400">Addis Mobile Banking</span>
                     </div>
@@ -1779,7 +1779,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                             </span>
                           </div>
                           <p className="text-xs text-slate-500 dark:text-[#9BAAA1] font-mono mt-0.5">
-                            {creator.phone ? `${creator.phone.slice(0, 8)} *** 67` : "+251 911 *** 67"} &bull; EthSwitch Live
+                            {creator.phone ? `${creator.phone.slice(0, 8)} *** 67` : "+251 911 *** 67"} &bull; Payout method on file
                           </p>
                         </div>
                       </div>
@@ -1816,16 +1816,16 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                       <div className="flex items-center gap-2">
                         <Bolt className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                         <h3 className="font-headline font-bold text-sm text-slate-900 dark:text-white">
-                          On-Demand Instant Transfer
+                          Payout Request
                         </h3>
                       </div>
-                      <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold font-mono">
+                      <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold font-mono">
                         Available: {formatETB(estimatedCommissionETB > 0 ? estimatedCommissionETB : 8450)}
                       </span>
                     </div>
 
                     <p className="text-xs text-slate-600 dark:text-[#9BAAA1] leading-relaxed">
-                      Withdraw your confirmed creator earnings immediately without waiting for Monday&apos;s auto-batch. Funds are pushed directly to your Telebirr phone number within 60 seconds.
+                      Submit a payout request to the brand for your recorded campaign attribution. Settlement timing and transfer method follow the terms agreed directly between the brand and creator; EthioLink does not process payments.
                     </p>
 
                     <div className="grid grid-cols-2 gap-3 text-xs">
@@ -1845,7 +1845,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                       className="w-full py-3 px-4 bg-[#059669] hover:bg-[#047857] active:scale-98 text-white font-headline text-xs font-semibold rounded-xl flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
                     >
                       <Bolt className="w-4 h-4" />
-                      <span>Request Instant Telebirr Transfer ({formatETB(estimatedCommissionETB > 0 ? estimatedCommissionETB : 8450)})</span>
+                      <span>Request Payout Transfer ({formatETB(estimatedCommissionETB > 0 ? estimatedCommissionETB : 8450)})</span>
                     </button>
                   </div>
                 </div>
@@ -1867,7 +1867,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                     </div>
 
                     <p className="text-xs text-amber-950/80 dark:text-amber-200/80 leading-relaxed">
-                      Download formal tax certificates and 2% withholding statements verified for Ministry of Revenue compliance in Ethiopia.
+                      Download formal tax certificates and 2% withholding statements prepared for Ministry of Revenue compliance in Ethiopia.
                     </p>
 
                     <button
@@ -1880,19 +1880,19 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                     </button>
                   </div>
 
-                  {/* NBE Direct Settlement Rails Guarantee */}
+                  {/* Settlement Terms */}
                   <div className="bg-white dark:bg-[#0E1D19] rounded-2xl p-6 border border-[#D7DED9]/90 dark:border-[#1A332C] shadow-xs space-y-3 text-xs">
                     <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold">
                       <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span>NBE-Compliant Settlement Rails</span>
+                      <span>Settlement Terms</span>
                     </div>
                     <p className="text-slate-500 dark:text-[#9BAAA1] leading-relaxed text-[11px]">
-                      Disbursements settle directly to mobile wallets via National Bank of Ethiopia authorized payment switches. Zero platform withholding fee.
+                      Payouts and financial disbursements are settled directly between business partners and creators per their agreed terms. EthioLink does not process payments or withhold fees.
                     </p>
                     <div className="flex items-center gap-3 pt-1 text-[10px] font-mono text-slate-400 dark:text-slate-500">
-                      <span>⚡ Instant &lt;60s SLA</span>
+                      <span>Per agreed terms</span>
                       <span>•</span>
-                      <span>🔒 Direct-to-Wallet</span>
+                      <span>Handled directly by partners</span>
                     </div>
                   </div>
 
@@ -2002,7 +2002,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
             <div className="flex flex-wrap items-center justify-center gap-4 text-[11px]">
               <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Verified Attribution Guarantee</span>
+                <span>Campaign Attribution Summary</span>
               </span>
               <span>·</span>
               <a
@@ -2053,10 +2053,10 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
                 </div>
                 <div>
                   <h3 className="font-headline font-bold text-base text-slate-900 dark:text-white">
-                    Request Telebirr Instant Payout
+                    Request Payout
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-[#9BAAA1]">
-                    EthSwitch &bull; Direct Mobile Disbursement
+                    Settlement handled directly between brand and creator
                   </p>
                 </div>
               </div>
@@ -2091,7 +2091,7 @@ export function CreatorView({ initialData, origin }: CreatorViewProps) {
             </div>
 
             <p className="text-[11px] text-slate-500 dark:text-[#9BAAA1] leading-relaxed">
-              Disbursements are batched directly into Telebirr merchant rails. Your linked phone will receive an SMS confirmation once verified.
+              Settlement timing and confirmation are managed directly with the brand per agreed terms.
             </p>
 
             <div className="flex items-center justify-end gap-3 pt-2">

@@ -294,7 +294,7 @@ function JoinContent() {
 
       <div className="mt-6 pt-5 border-t border-slate-100 dark:border-[#1E332B] flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-[#9BAAA1]">
         <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-[#78B99D]" />
-        <span>Verified Magic-Link Onboarding · Telebirr Ready</span>
+        <span>Magic-Link Onboarding · Merchant-Recorded Sales</span>
       </div>
     </div>
   );

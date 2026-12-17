@@ -119,8 +119,8 @@ export function sortCampaigns(
 }
 
 /**
- * Pure calculation function for multi-campaign cohort benchmarking (PRD FR-031).
- * Identifies top-performing campaigns and portfolio efficiency benchmarks.
+ * Pure calculation function for in-brand campaign comparison (PRD FR-031).
+ * Summarizes the business's own campaigns only; no external benchmarks are produced.
  */
 export function calculateCohortBenchmarks(
   campaigns: CampaignAnalyticsItem[]
@@ -214,13 +214,13 @@ export function compareTwoCampaigns(
     getter: (c: CampaignAnalyticsItem) => number;
   }> = [
     { key: "pageViews", label: "Page Views", unit: "count", getter: (c) => c.pageViews },
-    { key: "uniqueVisitors", label: "Unique Visitors", unit: "count", getter: (c) => c.uniqueVisitors },
+    { key: "uniqueVisitors", label: "Estimated Unique Visitors", unit: "count", getter: (c) => c.uniqueVisitors },
     { key: "totalClicks", label: "Action Intent Clicks", unit: "count", getter: (c) => c.totalClicks },
     { key: "clickThroughRate", label: "Click-Through Rate (CTR)", unit: "percentage", getter: (c) => c.clickThroughRate },
-    { key: "salesCount", label: "In-Store Redemptions", unit: "count", getter: (c) => c.salesCount },
-    { key: "salesConversionRate", label: "Sales Conversion Rate (CVR)", unit: "percentage", getter: (c) => c.salesConversionRate },
-    { key: "totalRevenueETB", label: "Attributed Gross Sales", unit: "currency", getter: (c) => c.totalRevenueETB },
-    { key: "aovETB", label: "Average Order Value (AOV)", unit: "currency", getter: (c) => c.aovETB },
+    { key: "salesCount", label: "Recorded Sales", unit: "count", getter: (c) => c.salesCount },
+    { key: "salesConversionRate", label: "Recorded Sales Rate", unit: "percentage", getter: (c) => c.salesConversionRate },
+    { key: "totalRevenueETB", label: "Reported Revenue", unit: "currency", getter: (c) => c.totalRevenueETB },
+    { key: "aovETB", label: "Average Recorded Sale (ETB)", unit: "currency", getter: (c) => c.aovETB },
   ];
 
   const metrics: MetricComparisonItem[] = metricConfigs.map((cfg) => {

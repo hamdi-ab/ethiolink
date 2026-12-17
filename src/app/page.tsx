@@ -248,10 +248,10 @@ export default function Home() {
                   </div>
                   <div>
                     <h3 className="font-headline font-semibold text-slate-900 dark:text-slate-100 text-sm sm:text-base">
-                      Instant POS Verification &amp; Payout
+                      In-Store Sale Recording
                     </h3>
                     <p className="text-xs text-slate-600 dark:text-[#A7BFA8] mt-0.5 leading-relaxed">
-                      Cashier inputs the code on EthioLink terminal or confirms Telebirr/CBE payment. A verified 10% commission is credited directly to the creator&apos;s ledger.
+                      Merchant staff enter the promo code at checkout and record the sale. The recorded sale is attributed to the campaign in EthioLink.
                     </p>
                   </div>
                 </div>
@@ -261,9 +261,9 @@ export default function Home() {
               <div className="pt-3 border-t border-slate-200 dark:border-[#1A332C] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span className="flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
                   <Zap className="w-3.5 h-3.5" />
-                  <span>Sub-second POS transaction sync</span>
+                  <span>Manual merchant sale recording</span>
                 </span>
-                <span className="font-mono text-slate-600 dark:text-slate-300 font-semibold">API Latency: 42ms</span>
+                <span className="font-mono text-slate-600 dark:text-slate-300 font-semibold">Merchant-reported data</span>
               </div>
             </div>
 
@@ -296,7 +296,7 @@ export default function Home() {
                 {/* Campaign Hero Details */}
                 <div className="bg-slate-50 dark:bg-[#07120F] rounded-xl p-3.5 border border-slate-100 dark:border-[#1A332C]">
                   <div className="flex justify-between items-baseline mb-1">
-                    <span className="text-[11px] text-slate-500 dark:text-slate-300 font-medium">Verified Offer:</span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-300 font-medium">Campaign Offer:</span>
                     <span className="font-headline font-extrabold text-emerald-600 dark:text-emerald-400 text-base">20% OFF</span>
                   </div>
                   <p className="text-xs text-slate-700 dark:text-[#A7BFA8] leading-snug">
@@ -359,8 +359,8 @@ export default function Home() {
                     <QrCode className="w-3.5 h-3.5 text-emerald-500" />
                     <span>
                       {isSimulatedRedeemed
-                        ? "✓ Verified at Cashier: 200 ETB Credited"
-                        : "Simulate Cashier Terminal Scan"}
+                        ? "✓ Sale Recorded: 200 ETB Logged"
+                        : "Simulate In-Store Sale Entry"}
                     </span>
                   </button>
                 </div>
@@ -369,9 +369,9 @@ export default function Home() {
                 <div className="pt-2 border-t border-slate-100 dark:border-[#1A332C] flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                   <span className="flex items-center gap-1">
                     <Wallet className="w-3 h-3 text-emerald-500" />
-                    <span>Direct Telebirr &amp; CBE Settlement</span>
+                    <span>Merchant-Recorded Sales</span>
                   </span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold font-mono">10% Commission</span>
+                  <span className="text-slate-500 dark:text-slate-400 font-semibold font-mono">Not independently verified</span>
                 </div>
               </div>
             </div>
@@ -390,7 +390,7 @@ export default function Home() {
               <div>
                 <div className="font-headline font-bold text-2xl text-slate-900 dark:text-white">100%</div>
                 <div className="font-headline font-semibold text-slate-800 dark:text-slate-200 text-sm">Measurable Attribution</div>
-                <p className="text-xs text-slate-500 dark:text-[#A7BFA8] mt-1 leading-snug">No cookie reliance; tied directly to unique customer codes &amp; POS scans.</p>
+                <p className="text-xs text-slate-500 dark:text-[#A7BFA8] mt-1 leading-snug">No cookie reliance; based on unique promo codes &amp; recorded campaign touchpoints.</p>
               </div>
             </div>
 
@@ -401,7 +401,7 @@ export default function Home() {
               <div>
                 <div className="font-headline font-bold text-2xl text-slate-900 dark:text-white">ETB Native</div>
                 <div className="font-headline font-semibold text-slate-800 dark:text-slate-200 text-sm">Currency Precision</div>
-                <p className="text-xs text-slate-500 dark:text-[#A7BFA8] mt-1 leading-snug">Automatic payouts routing into Telebirr, CBE Birr, and Awash bank accounts.</p>
+                <p className="text-xs text-slate-500 dark:text-[#A7BFA8] mt-1 leading-snug">Recorded sales and reported revenue in ETB; not payment settlement.</p>
               </div>
             </div>
 
@@ -423,7 +423,7 @@ export default function Home() {
               <div>
                 <div className="font-headline font-bold text-2xl text-slate-900 dark:text-white">0 Fake Clicks</div>
                 <div className="font-headline font-semibold text-slate-800 dark:text-slate-200 text-sm">Strict Anti-Fraud</div>
-                <p className="text-xs text-slate-500 dark:text-[#A7BFA8] mt-1 leading-snug">Only tendered receipts and verified mobile transfers earn influencer royalties.</p>
+                <p className="text-xs text-slate-500 dark:text-[#A7BFA8] mt-1 leading-snug">Attribution uses recorded sales and campaign events, not payment settlement data.</p>
               </div>
             </div>
           </div>
@@ -454,7 +454,7 @@ export default function Home() {
                 </div>
                 <h3 className="font-headline font-bold text-xl text-slate-900 dark:text-white mb-2">Telegram &amp; Social Traffic</h3>
                 <p className="text-sm text-slate-600 dark:text-[#A7BFA8] leading-relaxed mb-6">
-                  Track engagement from high-reach Ethiopian Telegram channels and TikTok live sessions through automated tracking tokens and bot webapps.
+                  Track engagement from high-reach Ethiopian Telegram channels and TikTok live sessions through tracked campaign links and promo codes.
                 </p>
               </div>
 
@@ -474,7 +474,7 @@ export default function Home() {
                     <span className="text-blue-500 font-bold">TK-9842-BOLE</span>
                   </div>
                   <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold pt-1">
-                    <span>Attributed:</span>
+                    <span>Recorded:</span>
                     <span>18,450.00 ETB</span>
                   </div>
                 </div>
@@ -489,7 +489,7 @@ export default function Home() {
                 </div>
                 <h3 className="font-headline font-bold text-xl text-slate-900 dark:text-white mb-2">In-Store Sales Attribution</h3>
                 <p className="text-sm text-slate-600 dark:text-[#A7BFA8] leading-relaxed mb-6">
-                  Equip retail staff at your physical stores with ultra-fast web POS verification. Prevent voucher abuse and duplicate code exploitation.
+                  Equip retail staff at your physical stores with a simple web form to record promo-code sales. Track campaign attribution without POS integration.
                 </p>
               </div>
 
@@ -497,7 +497,7 @@ export default function Home() {
               <div className="bg-white dark:bg-[#07120F] rounded-xl p-4 border border-slate-200 dark:border-[#1A332C] text-xs">
                 <div className="flex items-center gap-2 mb-2 pb-2 border-b border-slate-100 dark:border-[#1A332C]">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  <span className="font-headline font-bold text-slate-900 dark:text-white">Branch POS #04 Verified</span>
+                  <span className="font-headline font-bold text-slate-900 dark:text-white">In-Store Sale Recorded</span>
                 </div>
                 <div className="space-y-1.5 font-mono text-slate-700 dark:text-slate-300">
                   <div className="flex justify-between">
@@ -505,12 +505,12 @@ export default function Home() {
                     <span>#ETB-99381</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Gross Order:</span>
+                    <span className="text-slate-400">Recorded Sale:</span>
                     <span className="font-bold text-slate-900 dark:text-white">2,450.00 ETB</span>
                   </div>
                   <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-semibold">
-                    <span>Creator Payout:</span>
-                    <span>245.00 ETB</span>
+                    <span>Campaign:</span>
+                    <span>ETHIO20</span>
                   </div>
                 </div>
               </div>
@@ -524,27 +524,27 @@ export default function Home() {
                 </div>
                 <h3 className="font-headline font-bold text-xl text-slate-900 dark:text-white mb-2">Creator &amp; Brand Dashboards</h3>
                 <p className="text-sm text-slate-600 dark:text-[#A7BFA8] leading-relaxed mb-6">
-                  Radical transparency: Brand executives review verifiable ROAS and creator payout obligations, while creators request 1-tap Telebirr payouts.
+                  Simple dashboards: Brand executives review campaign activity and merchant-recorded sales, while creators view assigned campaign performance.
                 </p>
               </div>
 
               {/* Mini UI Preview: Dashboard Summary */}
               <div className="bg-white dark:bg-[#07120F] rounded-xl p-4 border border-slate-200 dark:border-[#1A332C] text-xs">
                 <div className="flex items-center justify-between mb-2 pb-2 border-b border-slate-100 dark:border-[#1A332C]">
-                  <span className="font-headline font-semibold text-slate-700 dark:text-slate-300">Live ROAS Metric</span>
+                  <span className="font-headline font-semibold text-slate-700 dark:text-slate-300">ROAS Metric (Sample)</span>
                   <span className="px-1.5 py-0.5 rounded bg-[#102F2B] text-emerald-300 font-bold border border-emerald-500/30">10.2x</span>
                 </div>
                 <div className="space-y-1.5">
                   <div className="flex justify-between font-mono">
-                    <span className="text-slate-400">Unsettled Commissions:</span>
+                    <span className="text-slate-400">Recorded Sales:</span>
                     <span className="font-bold text-slate-900 dark:text-white">4,120.00 ETB</span>
                   </div>
                   <div className="w-full bg-slate-200 dark:bg-[#132722] h-1.5 rounded-full overflow-hidden mt-1">
                     <div className="bg-emerald-500 h-full rounded-full w-4/5" />
                   </div>
                   <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1">
-                    <span>Telebirr Ready</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">98% Verified</span>
+                    <span>Merchant entry</span>
+                    <span className="text-slate-500 dark:text-slate-400 font-bold">Not verified</span>
                   </div>
                 </div>
               </div>
@@ -579,16 +579,16 @@ export default function Home() {
                 </div>
                 <h3 className="font-headline font-bold text-xl text-slate-900 dark:text-white mb-2">For Brand Owners &amp; Merchants</h3>
                 <p className="text-sm text-slate-600 dark:text-[#A7BFA8] mb-6 leading-relaxed">
-                  Launch attribution campaigns across unlimited creator partners, review branch-by-branch revenues, and export tax &amp; withholding-ready audit logs.
+                  Launch attribution campaigns across creator partners, review campaign-level recorded sales, and export campaign activity and recorded sales logs.
                 </p>
                 <ul className="space-y-3 text-sm text-slate-700 dark:text-slate-200 mb-8">
                   <li className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    <span>Multi-branch revenue tracking (Bole, Kazanchis, Piassa)</span>
+                    <span>Campaign-level recorded sales tracking in ETB</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    <span>Automated commission settlement with CBE &amp; Telebirr</span>
+                    <span>Merchant-recorded sales and campaign attribution</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
@@ -613,12 +613,12 @@ export default function Home() {
                     <Store className="w-6 h-6" />
                   </span>
                   <span className="font-mono text-xs font-semibold px-2 py-1 bg-slate-100 dark:bg-[#07120F] rounded text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-[#1A332C]">
-                    POS Terminal
+                    Sales Entry
                   </span>
                 </div>
                 <h3 className="font-headline font-bold text-xl text-slate-900 dark:text-white mb-2">For In-Store Retail Staff</h3>
                 <p className="text-sm text-slate-600 dark:text-[#A7BFA8] mb-6 leading-relaxed">
-                  Lightning-fast cashier web application built for touchscreens and smartphones. Validate creator coupons and record cash/Telebirr tickets in under 2 seconds.
+                  Simple cashier web application. Validate creator promo codes and record in-store sales manually.
                 </p>
                 <ul className="space-y-3 text-sm text-slate-700 dark:text-slate-200 mb-8">
                   <li className="flex items-center gap-2.5">
@@ -631,7 +631,7 @@ export default function Home() {
                   </li>
                   <li className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    <span>Works offline during local network flickers</span>
+                    <span>Runs in a standard web browser</span>
                   </li>
                 </ul>
               </div>
@@ -639,7 +639,7 @@ export default function Home() {
                 href="/login?from=/brand/sales"
                 className="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-headline text-sm font-bold py-3 px-4 rounded-xl shadow-lg shadow-emerald-950/50 transition-colors cursor-pointer"
               >
-                <span>Explore POS Interface</span>
+                <span>Open Sales Entry</span>
                 <Store className="w-4 h-4" />
               </Link>
             </div>
@@ -657,20 +657,20 @@ export default function Home() {
                 </div>
                 <h3 className="font-headline font-bold text-xl text-slate-900 dark:text-white mb-2">For Creators &amp; Influencers</h3>
                 <p className="text-sm text-slate-600 dark:text-[#A7BFA8] mb-6 leading-relaxed">
-                  Generate dynamic referral codes, monitor clicks and completed store visits in real time, and request transparent commission payouts directly to your Telebirr wallet.
+                  View assigned campaign links, monitor campaign activity, and review assigned campaign performance.
                 </p>
                 <ul className="space-y-3 text-sm text-slate-700 dark:text-slate-200 mb-8">
                   <li className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    <span>Live push notifications for physical retail conversions</span>
+                    <span>Assigned campaign performance updates</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    <span>Guaranteed minimum commission contracts</span>
+                    <span>Campaign-level reporting with no customer PII</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                    <span>Zero delay instant Telebirr cashout threshold</span>
+                    <span>Clear campaign activity and recorded sales reporting</span>
                   </li>
                 </ul>
               </div>
@@ -704,7 +704,7 @@ export default function Home() {
             </h2>
 
             <p className="font-body text-[#A7BFA8] text-base sm:text-lg leading-relaxed max-w-2xl">
-              Join leading Addis Ababa brands and top creators driving verified omnichannel commerce today. Setup takes under 15 minutes.
+              Join leading Addis Ababa brands and top creators recording campaign activity and merchant-reported sales today. Setup takes under 15 minutes.
             </p>
 
             {/* Dual Action Buttons */}
@@ -735,7 +735,7 @@ export default function Home() {
               <span className="hidden sm:inline text-slate-600">•</span>
               <span className="flex items-center gap-1.5 text-slate-300">
                 <CheckCircle2 className="w-4 h-4 text-[#D4AF37]" />
-                <span>Works with existing Telebirr &amp; CBE merchant accounts</span>
+                <span>No POS integration required; merchant-recorded sales in ETB</span>
               </span>
               <span className="hidden sm:inline text-slate-600">•</span>
               <span className="flex items-center gap-1.5 text-slate-300">
@@ -775,9 +775,9 @@ export default function Home() {
               <ul className="space-y-2 text-xs font-body text-slate-600 dark:text-slate-400">
                 <li><Link className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" href="/login?from=/brand">Merchant Hub</Link></li>
                 <li><Link className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" href="/login?from=/creator">Creator Portal</Link></li>
-                <li><Link className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" href="/login?from=/brand/sales">In-Store POS Terminal</Link></li>
-                <li><Link className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" href="/admin">Audit &amp; Tax Ledger</Link></li>
-                <li><Link className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" href="/c/demo-promo">Telegram Bot SDK</Link></li>
+                <li><Link className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" href="/login?from=/brand/sales">In-Store Sales Entry</Link></li>
+                <li><Link className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" href="/admin">Campaign Activity &amp; Sales Ledger</Link></li>
+                <li><Link className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors" href="/c/demo-promo">Campaign Landing Page</Link></li>
               </ul>
             </div>
 
@@ -787,7 +787,7 @@ export default function Home() {
               <ul className="space-y-2 text-xs font-body text-slate-600 dark:text-slate-400">
                 <li>
                   <Link className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors flex items-center gap-1" href="/privacy">
-                    <span>Verified Attribution Guarantee</span>
+                    <span>Campaign Attribution Summary</span>
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
                   </Link>
                 </li>

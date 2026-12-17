@@ -421,7 +421,7 @@ export function AnalyticsView({
                 </span>
               </div>
               <p className="text-xs text-slate-600 dark:text-[#9BAAA1] leading-relaxed">
-                Conversions and revenue represent merchant-recorded in-store redemptions and digital orders, rather than automated bank/card clearance. Event progressions reflect aggregate touchpoints, not 100% deterministic individual consumer journeys.
+                Sales and revenue are entered by merchant staff and are reported by the merchant, rather than independently verified by EthioLink or settled through payment processors. Event progressions reflect aggregate touchpoints, not 100% deterministic individual consumer journeys.
               </p>
             </div>
           </div>
@@ -439,10 +439,10 @@ export function AnalyticsView({
           <div className="mt-4 pt-4 border-t border-slate-100 dark:border-[#26372F] grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div className="p-3 rounded-xl bg-slate-50/70 dark:bg-[#101C18] border border-transparent dark:border-[#26372F]/50">
               <span className="font-bold text-slate-800 dark:text-[#F1F5F1] block mb-1">
-                1. Merchant-Recorded Redemptions
+                1. Merchant-Recorded Sales
               </span>
               <p className="text-slate-500 dark:text-[#9BAAA1] leading-relaxed">
-                Sales are recorded by retail cashiers and store staff matching promotional codes or QR scans. Figures represent reported merchant volume rather than independently verified third-party banking records.
+                Sales and revenue are entered by merchant staff and are reported by the merchant. Figures are not independently verified by EthioLink and do not represent payment settlements or bank records.
               </p>
             </div>
 
@@ -451,16 +451,16 @@ export function AnalyticsView({
                 2. Aggregate Event Progression
               </span>
               <p className="text-slate-500 dark:text-[#9BAAA1] leading-relaxed">
-                The 5-stage conversion pipeline measures aggregate traffic volume and channel touchpoints. The system does not claim that every recorded sale was exclusively caused by a single creator.
+                The activity pipeline measures aggregate traffic volume and channel touchpoints. The system does not claim that every recorded sale was exclusively caused by a single creator.
               </p>
             </div>
 
             <div className="p-3 rounded-xl bg-slate-50/70 dark:bg-[#101C18] border border-transparent dark:border-[#26372F]/50">
               <span className="font-bold text-slate-800 dark:text-[#F1F5F1] block mb-1">
-                3. Gross Revenue vs Profit (FR-030)
+                3. Reported Revenue vs Profit (FR-030)
               </span>
               <p className="text-slate-500 dark:text-[#9BAAA1] leading-relaxed">
-                Campaign revenue equals the gross sum of eligible recorded transactions. Figures do not deduct merchant product cost of goods, taxes, or store overhead, and are not a measure of business profit.
+                Campaign revenue equals the sum of eligible recorded sales. Figures do not deduct merchant product cost of goods, taxes, or store overhead, and are not a measure of business profit.
               </p>
             </div>
           </div>
@@ -469,12 +469,12 @@ export function AnalyticsView({
 
       {/* 2. Top Bento KPI Grid (4 Modular Cards matching Stitch f7004aa8) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {/* KPI 1: Attributed Gross Sales */}
+        {/* KPI 1: Reported Revenue */}
         <div className="bg-white dark:bg-[#14211D] p-5 rounded-2xl border border-[#D7DED9]/80 dark:border-[#26372F] shadow-xs hover:border-slate-300 dark:hover:border-[#304239] hover:shadow-md transition-all group flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#9BAAA1]">
-                Attributed Gross Sales
+                Reported Revenue
               </span>
               <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-[#193629] text-emerald-600 dark:text-[#83D1A5] flex items-center justify-center font-bold">
                 <CreditCard className="w-4 h-4" />
@@ -493,19 +493,19 @@ export function AnalyticsView({
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100 dark:border-[#26372F] flex justify-between text-[11px] text-slate-500 dark:text-[#9BAAA1] font-medium">
-            <span>Direct Telebirr / CBE Birr</span>
+            <span>Merchant-recorded volume (all channels)</span>
             <span className="font-mono text-slate-800 dark:text-[#F1F5F1] font-semibold">
               {formatETB((activeMetrics.totalRevenueETB || 245850) * 0.77)}
             </span>
           </div>
         </div>
 
-        {/* KPI 2: Verified Conversions */}
+        {/* KPI 2: Recorded Sales */}
         <div className="bg-white dark:bg-[#14211D] p-5 rounded-2xl border border-[#D7DED9]/80 dark:border-[#26372F] shadow-xs hover:border-slate-300 dark:hover:border-[#304239] hover:shadow-md transition-all group flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#9BAAA1]">
-                Verified Conversions
+                Recorded Sales
               </span>
               <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-[#102220] text-blue-600 dark:text-[#78B99D] flex items-center justify-center font-bold">
                 <CheckCircle2 className="w-4 h-4" />
@@ -514,7 +514,7 @@ export function AnalyticsView({
             <div className="space-y-1">
               <div className="text-2xl font-bold font-heading text-slate-900 dark:text-[#F1F5F1] tracking-tight">
                 {(activeMetrics.salesCount || 1240).toLocaleString()}{" "}
-                <span className="text-sm font-sans font-normal text-slate-500 dark:text-[#9BAAA1]">orders</span>
+                <span className="text-sm font-sans font-normal text-slate-500 dark:text-[#9BAAA1]">recorded sales</span>
               </div>
               <div className="flex items-center gap-1.5 text-xs">
                 <span className="inline-flex items-center font-semibold text-emerald-700 dark:text-[#83D1A5] bg-emerald-50 dark:bg-[#193629] px-1.5 py-0.5 rounded border border-emerald-200/60 dark:border-[#264D3A] font-mono text-[11px]">
@@ -560,12 +560,12 @@ export function AnalyticsView({
           </div>
         </div>
 
-        {/* KPI 4: Blended Conversion Rate */}
+        {/* KPI 4: Recorded Sales Rate */}
         <div className="bg-white dark:bg-[#14211D] p-5 rounded-2xl border border-[#D7DED9]/80 dark:border-[#26372F] shadow-xs hover:border-slate-300 dark:hover:border-[#304239] hover:shadow-md transition-all group flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#9BAAA1]">
-                Blended Conversion Rate
+                Recorded Sales Rate
               </span>
               <div className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-[#1F192E] text-purple-600 dark:text-[#C084FC] flex items-center justify-center font-bold">
                 <Activity className="w-4 h-4" />
@@ -592,19 +592,19 @@ export function AnalyticsView({
 
       {/* 3. Middle Section: 2-Column Split (7 cols: Pipeline + 5 cols: Channel Share) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left Column (7 cols): 5-Stage Attribution Conversion Pipeline */}
+        {/* Left Column (7 cols): 5-Stage Campaign Activity Pipeline */}
         <div className="lg:col-span-7 bg-white dark:bg-[#14211D] p-6 rounded-2xl border border-[#D7DED9]/80 dark:border-[#26372F] shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
               <div>
                 <h2 className="font-headline font-bold text-base text-slate-900 dark:text-[#F1F5F1] flex items-center gap-2">
-                  <span>Attribution Conversion Pipeline</span>
+                  <span>Campaign Activity Pipeline</span>
                   <span className="text-[11px] font-normal text-slate-500 dark:text-[#9BAAA1] bg-slate-100 dark:bg-[#101C18] px-2 py-0.5 rounded border border-slate-200 dark:border-[#26372F]">
                     5 Stages
                   </span>
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-0.5">
-                  End-to-end buyer journey from creator link to confirmed settlement
+                  Aggregate journey from campaign link to merchant-recorded sale
                 </p>
               </div>
               <div className="flex items-center gap-3 text-xs font-medium text-slate-500 dark:text-[#9BAAA1]">
@@ -719,10 +719,10 @@ export function AnalyticsView({
                       4
                     </span>
                     <span className="font-semibold text-slate-800 dark:text-[#F1F5F1] truncate">
-                      In-Store POS Promo Code Scans
+                      In-Store Promo Code Redemptions
                     </span>
                     <span className="text-[11px] text-slate-400 dark:text-[#9BAAA1] hidden sm:inline truncate">
-                      (Voucher presented at register)
+                      (Code presented at register)
                     </span>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
@@ -742,7 +742,7 @@ export function AnalyticsView({
                 </div>
               </div>
 
-              {/* Stage 5: Verified Completed Transactions */}
+              {/* Stage 5: Recorded Sales */}
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center text-xs">
                   <div className="flex items-center gap-2 min-w-0">
@@ -750,10 +750,10 @@ export function AnalyticsView({
                       5
                     </span>
                     <span className="font-semibold text-emerald-900 dark:text-[#83D1A5] truncate">
-                      Verified Completed Transactions
+                      Recorded Sales
                     </span>
                     <span className="text-[11px] text-emerald-700 dark:text-[#78B99D] font-medium hidden sm:inline truncate">
-                      (Paid via CBE/Telebirr/Cash)
+                      (Entered by merchant staff)
                     </span>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
@@ -873,7 +873,7 @@ export function AnalyticsView({
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900 dark:text-[#F1F5F1]">In-Store POS Redemptions</span>
+                      <span className="text-xs font-bold text-slate-900 dark:text-[#F1F5F1]">In-Store Recorded Sales</span>
                       <span className="text-[10px] font-bold font-mono px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-[#193629] text-emerald-800 dark:text-[#83D1A5]">
                         {mapPct}% SHARE
                       </span>
@@ -981,8 +981,8 @@ export function AnalyticsView({
               <tr className="bg-slate-50/80 dark:bg-[#101C18] border-b border-slate-100 dark:border-[#26372F] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-[#9BAAA1]">
                 <th className="py-3 px-6">Creator &amp; Handle</th>
                 <th className="py-3 px-4">Channel Reach</th>
-                <th className="py-3 px-4 text-center">Attributed Orders</th>
-                <th className="py-3 px-4 text-right">Attributed Revenue</th>
+                <th className="py-3 px-4 text-center">Recorded Sales</th>
+                <th className="py-3 px-4 text-right">Reported Revenue</th>
                 <th className="py-3 px-4 text-right">Commission (10%)</th>
                 <th className="py-3 px-4 text-center">ROI Multiple</th>
                 <th className="py-3 px-4 text-center">Status</th>
@@ -1203,7 +1203,7 @@ export function AnalyticsView({
                   <div>
                     <div className="font-semibold text-slate-900 dark:text-[#F1F5F1]">Attribution &amp; Sales Audit (.csv)</div>
                     <div className="text-[10px] text-slate-400 dark:text-[#9BAAA1]">
-                      Granular touchpoints &amp; POS redemptions
+                      Granular touchpoints &amp; recorded sales
                     </div>
                   </div>
                 </DropdownMenuItem>
@@ -1363,11 +1363,11 @@ export function AnalyticsView({
               </span>
               <span>Attribution Engine: Live (Latency 4ms)</span>
               <span className="text-emerald-300 dark:text-[#264D3A]">&bull;</span>
-              <span>100% Transactions Synced</span>
+              <span>Merchant-recorded sales only</span>
             </div>
             <span className="text-slate-300 dark:text-[#26372F] hidden sm:inline">|</span>
             <span className="text-slate-500 dark:text-[#9BAAA1] hidden sm:inline font-medium">
-              POS Webhook Gateway v2.4 (Bole / Kazanchis Active)
+              Manual sales entry • No POS integration
             </span>
           </div>
 

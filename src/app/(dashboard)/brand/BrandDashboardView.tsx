@@ -300,7 +300,7 @@ export function BrandDashboardView({
     }, 0);
   }, [filteredSales, localCampaigns, dateRange]);
 
-  const totalVerifiedSalesCount = useMemo(() => {
+  const totalRecordedSalesCount = useMemo(() => {
     if (dateRange !== "ALL") {
       return filteredSales.length;
     }
@@ -330,14 +330,14 @@ export function BrandDashboardView({
 
   const salesConversionRate = useMemo(() => {
     if (totalInteractions === 0) return "0.0";
-    return ((totalVerifiedSalesCount / totalInteractions) * 100).toFixed(1);
-  }, [totalInteractions, totalVerifiedSalesCount]);
+    return ((totalRecordedSalesCount / totalInteractions) * 100).toFixed(1);
+  }, [totalInteractions, totalRecordedSalesCount]);
 
   const averageTicketETB = useMemo(() => {
-    return totalVerifiedSalesCount > 0
-      ? totalGrossETB / totalVerifiedSalesCount
+    return totalRecordedSalesCount > 0
+      ? totalGrossETB / totalRecordedSalesCount
       : 0;
-  }, [totalGrossETB, totalVerifiedSalesCount]);
+  }, [totalGrossETB, totalRecordedSalesCount]);
 
   // Dynamic Semicircle Arc Gauge
   const intentConversionRateNumber = useMemo(() => {
@@ -758,7 +758,7 @@ export function BrandDashboardView({
                 <span>/</span>
                 <span className="text-emerald-700 dark:text-[#78B99D] font-bold">
                   {activeTab === "sales"
-                    ? "POS Register"
+                    ? "Sales Register"
                     : activeTab === "analytics"
                     ? "Attribution Analytics"
                     : activeTab === "privacy"
@@ -773,7 +773,7 @@ export function BrandDashboardView({
               </div>
               <h1 className="text-2xl font-bold font-headline text-slate-900 dark:text-[#F1F5F1] tracking-tight mt-1">
                 {activeTab === "sales"
-                  ? "In-Store POS Terminal & Retail Attribution"
+                  ? "In-Store Sales Entry & Campaign Attribution"
                   : activeTab === "analytics"
                   ? "Omnichannel Performance & Conversion Funnel"
                   : activeTab === "privacy"
@@ -789,11 +789,11 @@ export function BrandDashboardView({
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-[#14211D] shadow-2xs border border-[#D7DED9]/80 dark:border-[#304239] text-xs text-slate-600 dark:text-[#C0CCC4] font-medium">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-[#83D1A5] animate-ping" />
                 <span className="font-semibold text-slate-900 dark:text-[#F1F5F1]">
-                  Telebirr &amp; CBE Birr
+                  Manual Sales Entry
                 </span>
                 <span className="text-slate-300 dark:text-[#304239]">|</span>
                 <span className="text-emerald-700 dark:text-[#83D1A5] font-semibold">
-                  Live Ingest
+                  Merchant-Reported
                 </span>
               </div>
 
@@ -871,7 +871,7 @@ export function BrandDashboardView({
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#9BAAA1]">
                   Revenue Recorded
                 </span>
-                <span title="Sum of verified sale amounts with matched creator promo codes">
+                <span title="Sum of merchant-recorded sale amounts matched to campaign promo codes">
                   <Info className="w-4 h-4 text-slate-400 dark:text-[#9BAAA1] group-hover:text-emerald-600 dark:group-hover:text-[#78B99D] transition-colors cursor-help" />
                 </span>
               </div>
@@ -880,7 +880,7 @@ export function BrandDashboardView({
                   {formatETB(totalGrossETB)}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-[#C0CCC4] mt-0.5 truncate">
-                  Promo codes &amp; Telebirr merchant sync
+                  Merchant-reported; not independently verified
                 </p>
               </div>
               <div className="mt-4 pt-3 flex items-center justify-between text-xs border-t border-slate-100 dark:border-[#26372F]">
@@ -960,13 +960,13 @@ export function BrandDashboardView({
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#9BAAA1]">
                   Sales Recorded
                 </span>
-                <span title="Merchant-verified redemptions at Bole Flagship and via Telebirr payment reference match">
+                <span title="Sales entered by merchant staff; not independently verified by EthioLink">
                   <Info className="w-4 h-4 text-slate-400 dark:text-[#9BAAA1] group-hover:text-emerald-600 dark:group-hover:text-[#78B99D] transition-colors cursor-help" />
                 </span>
               </div>
               <div className="mt-3">
                 <div className="text-3xl font-extrabold tracking-tight font-headline text-slate-900 dark:text-[#F1F5F1]">
-                  {totalVerifiedSalesCount.toLocaleString()}
+                  {totalRecordedSalesCount.toLocaleString()}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-[#C0CCC4] mt-0.5 truncate">
                   {salesConversionRate}% recorded sales / visit rate
@@ -975,7 +975,7 @@ export function BrandDashboardView({
               <div className="mt-4 pt-3 flex items-center justify-between text-xs border-t border-slate-100 dark:border-[#26372F]">
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-[#193629] text-emerald-700 dark:text-[#83D1A5] border border-transparent dark:border-[#264D3A] font-semibold text-[11px]">
                   <ShieldCheck className="w-3 h-3" />
-                  100% Attributed
+                  Merchant-recorded
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-[#9BAAA1] font-medium">
                   Avg ticket: {formatETB(averageTicketETB)}
@@ -1107,13 +1107,13 @@ export function BrandDashboardView({
               </Button>
             </div>
 
-            {/* Center Panel: Ad Spend vs Attributed Gross Sales Dynamic Timeline Curve */}
+            {/* Center Panel: Ad Spend vs Reported Revenue Dynamic Timeline Curve */}
             <div className="lg:col-span-8 xl:col-span-6 bg-white dark:bg-[#14211D] rounded-2xl p-6 shadow-xs border border-[#D7DED9]/80 dark:border-[#26372F] flex flex-col justify-between">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <div>
                     <h2 className="font-headline font-bold text-base text-slate-900 dark:text-[#F1F5F1]">
-                      Ad Spend vs Attributed Gross Sales
+                      Ad Spend vs Reported Revenue
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-[#9BAAA1]">
                       Continuous creator cohort performance tracking
@@ -1135,7 +1135,7 @@ export function BrandDashboardView({
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-[#78B99D]" />
                     <span className="text-xs font-semibold text-emerald-700 dark:text-[#78B99D]">
-                      {formatETB(totalGrossETB)} Attributed Sales
+                      {formatETB(totalGrossETB)} Reported Revenue
                     </span>
                   </div>
                 </div>
@@ -1276,10 +1276,10 @@ export function BrandDashboardView({
                   </div>
                   <div className="p-2 rounded-xl bg-[#F7F8F5] dark:bg-[#101C18] border border-slate-200/50 dark:border-[#26372F]">
                     <span className="text-[11px] uppercase font-bold text-slate-500 dark:text-[#9BAAA1] block">
-                      Attributed Sales
+                      Recorded Sales
                     </span>
                     <span className="text-sm font-bold font-headline text-slate-900 dark:text-[#F1F5F1]">
-                      {totalVerifiedSalesCount} Logged
+                      {totalRecordedSalesCount} Recorded
                     </span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#F7F8F5] dark:bg-[#101C18] border border-slate-200/50 dark:border-[#26372F]">
@@ -1384,7 +1384,7 @@ export function BrandDashboardView({
                   Active Campaign Portfolio &amp; Direct Actions
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-[#9BAAA1]">
-                  Manage lifecycle status, POS QR displays, creator invites, and verified retail links
+                  Manage lifecycle status, campaign sharing, creator invites, and campaign retail links
                 </p>
               </div>
 
@@ -1469,7 +1469,7 @@ export function BrandDashboardView({
                         <div className="grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-[#26372F] p-3 rounded-xl bg-[#F7F8F5] dark:bg-[#101C18] border border-slate-200/40 dark:border-[#26372F]/60">
                           <div className="pr-3">
                             <span className="text-[11px] font-medium text-slate-500 dark:text-[#9BAAA1] block">
-                              Attributed Revenue
+                              Reported Revenue
                             </span>
                             <span className="font-bold text-sm text-slate-900 dark:text-[#F1F5F1] font-headline mt-0.5 block tracking-tight">
                               {formatETB(totalCampaignSales)}
@@ -1477,7 +1477,7 @@ export function BrandDashboardView({
                           </div>
                           <div className="px-3">
                             <span className="text-[11px] font-medium text-slate-500 dark:text-[#9BAAA1] block">
-                              Verified Sales
+                              Recorded Sales
                             </span>
                             <span className="font-bold text-sm text-slate-900 dark:text-[#F1F5F1] mt-0.5 block tracking-tight">
                               {campaign._count?.sales || 0}
@@ -1564,7 +1564,7 @@ export function BrandDashboardView({
                             </span>
                           </div>
                           <p className="text-xs text-slate-600 dark:text-[#9BAAA1] mt-0.5 line-clamp-1">
-                            Deploy an omnichannel attribution link with custom promo codes and verified retail tracking
+                            Deploy an omnichannel attribution link with custom promo codes and campaign retail tracking
                           </p>
                         </div>
 
@@ -1702,7 +1702,7 @@ export function BrandDashboardView({
                             colSpan={6}
                             className="py-8 text-center text-xs text-slate-400 dark:text-[#9BAAA1]"
                           >
-                            No sales recorded in this period. Cashiers log tickets via the POS terminal.
+                            No sales recorded in this period. Cashiers log sales via the sales entry form.
                           </td>
                         </tr>
                       ) : (
@@ -1795,8 +1795,8 @@ export function BrandDashboardView({
                               <td className="py-3 px-3.5 text-right whitespace-nowrap align-top">
                                 <div className="text-right">
                                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-[#193629] text-emerald-700 dark:text-[#83D1A5] border border-emerald-200/80 dark:border-[#264D3A] shadow-2xs">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#83D1A5] animate-pulse" />
-                                    Verified Sale
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-[#83D1A5]" />
+                                    Recorded Sale
                                   </span>
                                 </div>
                               </td>
@@ -1812,7 +1812,7 @@ export function BrandDashboardView({
               <div className="mt-4 pt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#9BAAA1] border-t border-slate-100 dark:border-[#26372F]">
                 <span className="font-medium text-[11px]">
                   Showing {filteredSales.slice(0, 5).length} of{" "}
-                  {totalVerifiedSalesCount} attributed transactions
+                  {totalRecordedSalesCount} recorded sales
                 </span>
                 <div className="flex items-center gap-3">
                   <button
@@ -1825,7 +1825,7 @@ export function BrandDashboardView({
                   </button>
                   <span className="text-slate-300 dark:text-slate-700">|</span>
                   <span className="text-[11px] text-slate-400 dark:text-[#9BAAA1] font-mono">
-                    Telebirr Sync v2.4 • CBE Live
+                    Merchant-reported ledger
                   </span>
                 </div>
               </div>
@@ -1956,7 +1956,7 @@ export function BrandDashboardView({
               <div className="mt-4 pt-3 flex items-center justify-between text-xs border-t border-slate-100 dark:border-[#26372F]">
                 <div className="flex items-center gap-1.5 text-slate-500 dark:text-[#9BAAA1] text-[11px]">
                   <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-[#78B99D]" />
-                  <span>EthioLink POS Gateway Verified</span>
+                  <span>Merchant-reported data • Not independently verified</span>
                 </div>
                 <a
                   href="/api/analytics?format=csv"

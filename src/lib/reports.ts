@@ -59,11 +59,11 @@ export function generateSummaryCSV(
   const banner = [
     `# Brand Executive Performance Report - ${brandName}`,
     `# Generated At: ${formatReportTimestamp(generatedAt)}`,
-    `# Total Attributed Revenue: ETB ${formattedRevenue}`,
-    `# Total Verified Conversions: ${summary.salesCount}`,
-    `# Funnel Efficiency: ${summary.salesConversionRate}%`,
+    `# Total Reported Revenue: ETB ${formattedRevenue}`,
+    `# Total Recorded Sales: ${summary.salesCount}`,
+    `# Recorded Sales Rate: ${summary.salesConversionRate}%`,
     "# Attribution Methodology & Limitations (PRD FR-025 / FR-029):",
-    "# - Sales reflect merchant-recorded in-store redemptions, not independently processed bank/card transactions.",
+    "# - Sales and revenue reflect merchant-recorded in-store sales entered by brand staff, not independently verified transactions or payment settlements.",
     "# - Event journeys represent aggregate touchpoints, not 100% deterministic individual consumer journeys.",
     "# - Reported revenue equals gross recorded sales (PRD FR-030) and does not represent net merchant profit.",
     "#",
@@ -75,16 +75,16 @@ export function generateSummaryCSV(
     "Promo Code",
     "Status",
     "Views",
-    "Unique Visitors",
+    "Estimated Unique Visitors",
     "Total Clicks",
     "Telegram Clicks",
     "Call Clicks",
     "Map Clicks",
     "Copy Code Clicks",
-    "Sales Count",
-    "Gross Revenue (ETB)",
+    "Recorded Sales",
+    "Reported Revenue (ETB)",
     "AOV (ETB)",
-    "Conversion Rate (%)",
+    "Recorded Sales Rate (%)",
     "Assigned Creators",
   ].join(",");
 
@@ -120,7 +120,7 @@ export function generateSummaryCSV(
 }
 
 /**
- * Generates an audit ledger CSV containing chronological events and verified POS redemptions.
+ * Generates a campaign activity and recorded sales audit CSV from stored events and merchant-entered sales.
  */
 export function generateAuditCSV(
   brandName: string,
@@ -128,11 +128,11 @@ export function generateAuditCSV(
   generatedAt: Date = new Date()
 ): string {
   const banner = [
-    `# EthioLink Omnichannel Audit & Redemption Ledger - ${brandName}`,
+    `# EthioLink Campaign Activity & Recorded Sales Ledger - ${brandName}`,
     `# Generated At: ${formatReportTimestamp(generatedAt)}`,
     `# Total Records: ${entries.length}`,
     "# Attribution Methodology & Limitations (PRD FR-025 / FR-029):",
-    "# - Audit entries represent timestamped telemetry actions and merchant-recorded in-store POS redemptions.",
+    "# - Audit entries represent timestamped telemetry actions and merchant-recorded in-store sales entered by brand staff.",
     "# - Telemetry touchpoints capture aggregate interaction intent, not exclusive single-touch causality.",
     "#",
   ].join("\n");
@@ -143,7 +143,7 @@ export function generateAuditCSV(
     "Campaign Name",
     "Promo Code",
     "Channel / Action",
-    "Identifier / Receipt",
+    "Identifier / Reference",
     "Amount (ETB)",
     "Cashier / Staff",
     "Notes",

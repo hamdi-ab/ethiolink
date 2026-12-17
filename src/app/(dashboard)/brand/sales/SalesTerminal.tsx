@@ -403,7 +403,7 @@ export function SalesTerminal({
           </div>
           <span className="text-slate-600 dark:text-[#9BAAA1]">
             {isOwner
-              ? "Retail POS Terminal • Attribute in-store orders to active influencer campaigns"
+              ? "In-Store Sales Entry • Attribute recorded sales to active influencer campaigns"
               : `Active Shift • Cashier: ${userName}`}
           </span>
         </div>
@@ -704,7 +704,7 @@ export function SalesTerminal({
             </div>
           </div>
 
-          {/* Verified Creator Attribution Card (Bento Milestone) */}
+          {/* Matched Campaign Attribution Card (Bento Milestone) */}
           {matchedCampaign && (
             <div className="bg-emerald-50/70 dark:bg-[#0D241E] border border-emerald-300 dark:border-[#1F4539] rounded-xl p-3.5 relative overflow-hidden shadow-2xs">
               <div className="relative space-y-2">
@@ -1264,7 +1264,7 @@ export function SalesTerminal({
                 EthioLink
               </span>
               <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-600 text-white px-1.5 py-0.5 rounded">
-                POS 2.4
+                Sales Entry
               </span>
             </div>
 
@@ -1295,7 +1295,7 @@ export function SalesTerminal({
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
               </span>
               <span className="text-slate-700 dark:text-slate-300 text-[11px]">
-                Sync Live <strong className="text-emerald-600 dark:text-emerald-400">(2ms)</strong>
+                Session <strong className="text-emerald-600 dark:text-emerald-400">active</strong>
               </span>
             </div>
 
@@ -1352,7 +1352,7 @@ export function SalesTerminal({
           <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto">
             <span className="font-headline font-bold text-slate-800 dark:text-white flex items-center gap-1.5 shrink-0 pr-2 border-r border-slate-200 dark:border-[#1A332C] text-[11px]">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Live Store Stream</span>
+              <span>Sample transactions</span>
             </span>
             <div className="flex items-center gap-2 whitespace-nowrap overflow-x-auto text-[11px]">
               <div className="px-2.5 py-1 bg-slate-50 dark:bg-[#081512] border border-slate-200 dark:border-[#1A332C] rounded-lg text-slate-600 dark:text-[#9BAAA1] flex items-center gap-1.5 font-mono">
@@ -1379,14 +1379,14 @@ export function SalesTerminal({
             <div className="flex items-center gap-1">
               <Printer className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>
-                POS Printer: <strong className="text-emerald-700 dark:text-emerald-400">Online</strong>
+                POS Printer: <strong className="text-slate-600 dark:text-slate-400">Not connected</strong>
               </span>
             </div>
             <span className="text-slate-300 dark:text-slate-600">•</span>
             <div className="flex items-center gap-1">
               <LockOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>
-                Drawer: <strong className="text-emerald-700 dark:text-emerald-400">Connected</strong>
+                Cash Drawer: <strong className="text-slate-600 dark:text-slate-400">Not connected</strong>
               </span>
             </div>
           </div>

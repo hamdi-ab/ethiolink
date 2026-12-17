@@ -228,7 +228,7 @@ test("generateSummaryCSV includes explicit attribution methodology disclaimers (
 
   // Check PRD FR-025 / FR-029 disclaimer lines
   assert.match(csv, /# Attribution Methodology & Limitations \(PRD FR-025 \/ FR-029\):/);
-  assert.match(csv, /# - Sales reflect merchant-recorded in-store redemptions, not independently processed bank\/card transactions\./);
+  assert.match(csv, /# - Sales and revenue reflect merchant-recorded in-store sales entered by brand staff, not independently verified transactions or payment settlements\./);
   assert.match(csv, /# - Event journeys represent aggregate touchpoints, not 100% deterministic individual consumer journeys\./);
   assert.match(csv, /# - Reported revenue equals gross recorded sales \(PRD FR-030\) and does not represent net merchant profit\./);
 });
@@ -253,7 +253,7 @@ test("generateAuditCSV includes explicit attribution methodology disclaimers (PR
   const csv = generateAuditCSV("Bole Roasters", entries);
 
   assert.match(csv, /# Attribution Methodology & Limitations \(PRD FR-025 \/ FR-029\):/);
-  assert.match(csv, /# - Audit entries represent timestamped telemetry actions and merchant-recorded in-store POS redemptions\./);
+  assert.match(csv, /# - Audit entries represent timestamped telemetry actions and merchant-recorded in-store sales entered by brand staff\./);
   assert.match(csv, /# - Telemetry touchpoints capture aggregate interaction intent, not exclusive single-touch causality\./);
 });
 
