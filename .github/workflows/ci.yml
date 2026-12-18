@@ -35,6 +35,8 @@ jobs:
     env:
       DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/ethiolink?schema=public"
       TELEMETRY_SALT: "ci-secret-salt-for-testing"
+      AUTH_SECRET: "ci-auth-secret-for-testing-min-32-chars-long"
+      INVITE_SECRET: "ci-invite-secret-for-testing-min-32-chars"
 
     steps:
       - name: Check out repository

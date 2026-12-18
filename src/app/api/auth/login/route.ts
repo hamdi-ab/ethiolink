@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
 
     if (!user || !user.passwordHash) {
       console.warn(
-        `⚠️ [AUTH 401] No user found for phone "${normalizedPhone}". Generated candidate queries: ${JSON.stringify(Array.from(phoneCandidates))}`
+        `⚠️ [AUTH 401] No user found for phone`
       );
       return NextResponse.json(
         { error: "Invalid phone number or password" },
@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
     const isMatch = await verifyPassword(password, user.passwordHash);
     if (!isMatch) {
       console.warn(
-        `⚠️ [AUTH 401] Password mismatch for user "${user.name}" (${user.phone}). Note: seeded password is "EthioLink2026!".`
+        `⚠️ [AUTH 401] Password mismatch for user`
       );
       return NextResponse.json(
         { error: "Invalid phone number or password" },
