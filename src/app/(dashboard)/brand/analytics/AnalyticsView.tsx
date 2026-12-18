@@ -26,6 +26,7 @@ import {
   CheckCircle2,
   Check,
   Layers,
+  MapPin,
   Users,
   FileText,
   ChevronDown,
@@ -38,7 +39,6 @@ import {
   MoreVertical,
   Activity,
   CreditCard,
-  CheckCircle,
 } from "lucide-react";
 
 export interface AnalyticsViewProps {
@@ -83,7 +83,13 @@ export function AnalyticsView({
   const targetCampaigns = activeCampaign ? [activeCampaign] : campaigns;
 
   const totalCreators = useMemo(() => {
-    return campaigns.reduce((acc, c) => acc + (c.creators?.length || 0), 0);
+    const uniqueCreatorKeys = new Set<string>();
+    campaigns.forEach((c) => {
+      (c.creators || []).forEach((cr) => {
+        uniqueCreatorKeys.add(cr.telegramUsername || cr.name);
+      });
+    });
+    return uniqueCreatorKeys.size;
   }, [campaigns]);
 
   const sanitizedBrandName = brandName.toLowerCase().replace(/[^a-z0-9]+/g, "_");
@@ -104,34 +110,54 @@ export function AnalyticsView({
     ? Math.round((rawCall / totalTouchpoints) * 100)
     : 0;
 
-  // Pipeline Stage Volumes — real telemetry only, no fabricated fallbacks
-  const stage1Impressions = activeMetrics.pageViews;
-  const stage2Visits = activeMetrics.uniqueVisitors;
-  const stage3Intent = activeMetrics.totalClicks;
-  const stage4Scans = activeMetrics.copyCodeClicks + activeMetrics.salesCount;
-  const stage5Sales = activeMetrics.salesCount;
+  // Independent metric counts — unique visitors are distinct visitor IDs across
+// all event types and are not a subset of page views, so no sequential funnel
+// or drop-off percentages are computed between these populations.
+  const pageViewCount = activeMetrics.pageViews;
+  const uniqueVisitorCount = activeMetrics.uniqueVisitors;
+  const telegramTapCount = activeMetrics.telegramClicks;
+  const callTapCount = activeMetrics.callClicks;
+  const mapTapCount = activeMetrics.mapClicks;
+  const recordedSaleCount = activeMetrics.salesCount;
 
-  const stage2Pct = stage1Impressions > 0
-    ? ((stage2Visits / stage1Impressions) * 100).toFixed(1)
-    : "0.0";
-  const stage3Pct = stage1Impressions > 0
-    ? ((stage3Intent / stage1Impressions) * 100).toFixed(1)
-    : "0.0";
-  const stage4Pct = stage1Impressions > 0
-    ? ((stage4Scans / stage1Impressions) * 100).toFixed(1)
-    : "0.0";
-  const stage5Pct = stage1Impressions > 0
-    ? ((stage5Sales / stage1Impressions) * 100).toFixed(1)
-    : "0.0";
-
-  const intentToPurchaseRetention = stage3Intent > 0
-    ? ((stage5Sales / stage3Intent) * 100).toFixed(1)
-    : "0.0";
-
-  // Derived Creator Roster for Influencer Performance Ledger
+  // Derived Creator Assignment List
   // PRD FR-036: creator dashboard must not include commission or payout surfaces.
   // Campaign-level attribution only — no per-creator revenue split or commission inference.
-  const creatorLedgerItems = useMemo(() => {
+  // Grouped by stable creator identity (telegram username or name); counts actual
+  // assigned campaigns per creator. No creator-specific sales, revenue, conversion,
+  // commission, or ROI is inferred.
+  const creatorAssignmentList = useMemo(() => {
+    const byCreator = new Map<string, {
+      name: string;
+      handle: string;
+      initials: string;
+      campaignIds: string[];
+    }>();
+
+    campaigns.forEach((camp) => {
+      (camp.creators || []).forEach((cr) => {
+        const key = cr.telegramUsername || cr.name;
+        const existing = byCreator.get(key);
+        const parts = cr.name.trim().split(" ");
+        const initials = parts.length > 1
+          ? `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase()
+          : cr.name.slice(0, 2).toUpperCase();
+
+        if (existing) {
+          if (!existing.campaignIds.includes(camp.campaignId)) {
+            existing.campaignIds.push(camp.campaignId);
+          }
+        } else {
+          byCreator.set(key, {
+            name: cr.name,
+            handle: cr.telegramUsername ? `@${cr.telegramUsername.replace("@", "")}` : `@creator`,
+            initials,
+            campaignIds: [camp.campaignId],
+          });
+        }
+      });
+    });
+
     const list: Array<{
       id: string;
       name: string;
@@ -141,35 +167,27 @@ export function AnalyticsView({
       status: string;
     }> = [];
 
-    // Extract creators from live database campaigns
-    campaigns.forEach((camp) => {
-      (camp.creators || []).forEach((cr) => {
-        const parts = cr.name.trim().split(" ");
-        const initials = parts.length > 1
-          ? `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase()
-          : cr.name.slice(0, 2).toUpperCase();
-
-        list.push({
-          id: `cr-${camp.campaignId}-${cr.telegramUsername || cr.name}`,
-          name: cr.name,
-          handle: cr.telegramUsername ? `@${cr.telegramUsername.replace("@", "")}` : `@creator`,
-          initials,
-          campaignsCount: 1,
-          status: "Assigned",
-        });
+    for (const [key, data] of byCreator.entries()) {
+      list.push({
+        id: `cr-${key}`,
+        name: data.name,
+        handle: data.handle,
+        initials: data.initials,
+        campaignsCount: data.campaignIds.length,
+        status: "Assigned",
       });
-    });
+    }
 
     return list;
   }, [campaigns]);
 
-  const filteredCreatorLedger = useMemo(() => {
-    if (!creatorSearchQuery.trim()) return creatorLedgerItems;
+  const filteredCreatorAssignment = useMemo(() => {
+    if (!creatorSearchQuery.trim()) return creatorAssignmentList;
     const q = creatorSearchQuery.toLowerCase();
-    return creatorLedgerItems.filter(
+    return creatorAssignmentList.filter(
       (c) => c.name.toLowerCase().includes(q) || c.handle.toLowerCase().includes(q)
     );
-  }, [creatorLedgerItems, creatorSearchQuery]);
+  }, [creatorAssignmentList, creatorSearchQuery]);
 
   // Export CSV Handlers
   const handleExportSummaryCSV = () => {
@@ -486,8 +504,10 @@ export function AnalyticsView({
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100 dark:border-[#26372F] flex justify-between text-[11px] text-slate-500 dark:text-[#9BAAA1] font-medium">
-            <span>In-Store Voucher Redemption</span>
-            <span className="font-mono text-slate-800 dark:text-[#F1F5F1] font-semibold">78.4%</span>
+            <span>Merchant-recorded sales entries</span>
+            <span className="font-mono text-slate-800 dark:text-[#F1F5F1] font-semibold">
+              {recordedSaleCount.toLocaleString()}
+            </span>
           </div>
         </div>
       </div>
@@ -500,213 +520,92 @@ export function AnalyticsView({
             <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
               <div>
                 <h2 className="font-headline font-bold text-base text-slate-900 dark:text-[#F1F5F1] flex items-center gap-2">
-                  <span>Campaign Activity Pipeline</span>
-                  <span className="text-[11px] font-normal text-slate-500 dark:text-[#9BAAA1] bg-slate-100 dark:bg-[#101C18] px-2 py-0.5 rounded border border-slate-200 dark:border-[#26372F]">
-                    5 Stages
-                  </span>
+                  <span>Campaign Activity Metrics</span>
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-0.5">
-                  Aggregate journey from campaign link to merchant-recorded sale
+                  Independent counts — each population measured separately
                 </p>
               </div>
-              <div className="flex items-center gap-3 text-xs font-medium text-slate-500 dark:text-[#9BAAA1]">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-emerald-600 dark:bg-[#78B99D] inline-block" />
-                  <span>Converted</span>
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-[#26372F] inline-block" />
-                  <span>Drop-off</span>
-                </span>
-              </div>
             </div>
 
-            {/* Pipeline Stages */}
-            <div className="space-y-4 my-2">
-              {/* Stage 1: Creator Link Impressions */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-5 h-5 rounded-full bg-slate-100 dark:bg-[#101C18] text-slate-700 dark:text-[#C0CCC4] font-mono text-[11px] font-bold flex items-center justify-center shrink-0">
-                      1
-                    </span>
-                    <span className="font-semibold text-slate-800 dark:text-[#F1F5F1] truncate">
-                      Creator Link Impressions
-                    </span>
-                    <span className="text-[11px] text-slate-400 dark:text-[#9BAAA1] hidden sm:inline truncate">
-                      (Stories, Bios &amp; Telegram posts)
-                    </span>
+            {/* Independent Metric Cards — each population counted separately */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 my-2">
+              <div className="bg-slate-50 dark:bg-[#101C18] p-3 rounded-xl border border-slate-100 dark:border-[#26372F]">
+                <div className="flex items-start gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-[#102220] text-blue-600 dark:text-[#78B99D] flex items-center justify-center shrink-0">
+                    <Activity className="w-3.5 h-3.5" />
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="font-mono font-bold text-slate-900 dark:text-[#F1F5F1]">
-                      {stage1Impressions.toLocaleString()}
-                    </span>
-                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-[#101C18] text-slate-700 dark:text-[#C0CCC4] w-16 text-right">
-                      100.0%
-                    </span>
+                  <div>
+                    <div className="font-semibold text-slate-900 dark:text-[#F1F5F1] text-xs uppercase tracking-wider">
+                      Page Views
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-[#9BAAA1]">
+                      Recorded PAGE_VIEW events
+                    </div>
                   </div>
                 </div>
-                <div className="w-full h-3 bg-slate-100 dark:bg-[#101C18] rounded-full overflow-hidden">
-                  <div className="h-full bg-emerald-600 dark:bg-[#78B99D] rounded-full w-full" />
+                <div className="mt-2 text-2xl font-bold font-mono text-slate-900 dark:text-[#F1F5F1]">
+                  {pageViewCount.toLocaleString()}
                 </div>
               </div>
 
-              {/* Stage 2: Campaign Landing Page Visits */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-5 h-5 rounded-full bg-slate-100 dark:bg-[#101C18] text-slate-700 dark:text-[#C0CCC4] font-mono text-[11px] font-bold flex items-center justify-center shrink-0">
-                      2
-                    </span>
-                    <span className="font-semibold text-slate-800 dark:text-[#F1F5F1] truncate">
-                      Campaign Landing Page Visits
-                    </span>
-                    <span className="text-[11px] text-slate-400 dark:text-[#9BAAA1] hidden sm:inline truncate">
-                      (EthioLink unique tracking slug)
-                    </span>
+              <div className="bg-slate-50 dark:bg-[#101C18] p-3 rounded-xl border border-slate-100 dark:border-[#26372F]">
+                <div className="flex items-start gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-[#193629] text-emerald-600 dark:text-[#78B99D] flex items-center justify-center shrink-0">
+                    <Users className="w-3.5 h-3.5" />
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="font-mono font-bold text-slate-900 dark:text-[#F1F5F1]">
-                      {stage2Visits.toLocaleString()}
-                    </span>
-                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 dark:bg-[#193629] text-emerald-700 dark:text-[#83D1A5] w-16 text-right">
-                      {stage2Pct}%
-                    </span>
+                  <div>
+                    <div className="font-semibold text-slate-900 dark:text-[#F1F5F1] text-xs uppercase tracking-wider">
+                      Estimated Unique Visitors
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-[#9BAAA1]">
+                      Distinct visitor IDs across all event types
+                    </div>
                   </div>
                 </div>
-                <div className="w-full h-3 bg-slate-100 dark:bg-[#101C18] rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-emerald-600 dark:bg-[#78B99D] rounded-full transition-all duration-700"
-                    style={{ width: `${Math.min(100, Math.max(8, Number(stage2Pct)))}%` }}
-                  />
+                <div className="mt-2 text-2xl font-bold font-mono text-slate-900 dark:text-[#F1F5F1]">
+                  {uniqueVisitorCount.toLocaleString()}
                 </div>
               </div>
 
-              {/* Stage 3: Omnichannel Intent Activation */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-5 h-5 rounded-full bg-slate-100 dark:bg-[#101C18] text-slate-700 dark:text-[#C0CCC4] font-mono text-[11px] font-bold flex items-center justify-center shrink-0">
-                      3
-                    </span>
-                    <span className="font-semibold text-slate-800 dark:text-[#F1F5F1] truncate">
-                      Omnichannel Intent Activation
-                    </span>
-                    <span className="text-[11px] text-slate-400 dark:text-[#9BAAA1] hidden sm:inline truncate">
-                      (Telegram clicks &amp; Direct calls)
-                    </span>
+              <div className="bg-slate-50 dark:bg-[#101C18] p-3 rounded-xl border border-slate-100 dark:border-[#26372F]">
+                <div className="flex items-start gap-2">
+                  <div className="w-7 h-7 rounded-lg bg-amber-50 dark:bg-[#252317] text-amber-600 dark:text-[#F0B85C] flex items-center justify-center shrink-0">
+                    <Send className="w-3.5 h-3.5" />
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="font-mono font-bold text-slate-900 dark:text-[#F1F5F1]">
-                      {stage3Intent.toLocaleString()}
-                    </span>
-                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 dark:bg-[#193629] text-emerald-700 dark:text-[#83D1A5] w-16 text-right">
-                      {stage3Pct}%
-                    </span>
-                  </div>
-                </div>
-                <div className="w-full h-3 bg-slate-100 dark:bg-[#101C18] rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-emerald-600 dark:bg-[#78B99D] rounded-full transition-all duration-700"
-                    style={{ width: `${Math.min(100, Math.max(5, Number(stage3Pct)))}%` }}
-                  />
-                </div>
-              </div>
-
-              {/* Stage 4: In-Store POS Promo Code Scans */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-5 h-5 rounded-full bg-slate-100 dark:bg-[#101C18] text-slate-700 dark:text-[#C0CCC4] font-mono text-[11px] font-bold flex items-center justify-center shrink-0">
-                      4
-                    </span>
-                    <span className="font-semibold text-slate-800 dark:text-[#F1F5F1] truncate">
-                      In-Store Promo Code Redemptions
-                    </span>
-                    <span className="text-[11px] text-slate-400 dark:text-[#9BAAA1] hidden sm:inline truncate">
-                      (Code presented at register)
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="font-mono font-bold text-slate-900 dark:text-[#F1F5F1]">
-                      {stage4Scans.toLocaleString()}
-                    </span>
-                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 dark:bg-[#193629] text-emerald-700 dark:text-[#83D1A5] w-16 text-right">
-                      {stage4Pct}%
-                    </span>
-                  </div>
-                </div>
-                <div className="w-full h-3 bg-slate-100 dark:bg-[#101C18] rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-emerald-600 dark:bg-[#78B99D] rounded-full transition-all duration-700"
-                    style={{ width: `${Math.min(100, Math.max(3, Number(stage4Pct)))}%` }}
-                  />
-                </div>
-              </div>
-
-              {/* Stage 5: Recorded Sales */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="w-5 h-5 rounded-full bg-emerald-600 dark:bg-[#78B99D] text-white dark:text-[#0D2119] font-mono text-[11px] font-bold flex items-center justify-center shrink-0">
-                      5
-                    </span>
-                    <span className="font-semibold text-emerald-900 dark:text-[#83D1A5] truncate">
+                  <div>
+                    <div className="font-semibold text-slate-900 dark:text-[#F1F5F1] text-xs uppercase tracking-wider">
                       Recorded Sales
-                    </span>
-                    <span className="text-[11px] text-emerald-700 dark:text-[#78B99D] font-medium hidden sm:inline truncate">
-                      (Entered by merchant staff)
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 shrink-0">
-                    <span className="font-mono font-bold text-emerald-800 dark:text-[#83D1A5]">
-                      {stage5Sales.toLocaleString()}
-                    </span>
-                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-emerald-600 dark:bg-[#78B99D] text-white dark:text-[#0D2119] w-16 text-right">
-                      {stage5Pct}%
-                    </span>
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-[#9BAAA1]">
+                      Merchant-recorded sales entries
+                    </div>
                   </div>
                 </div>
-                <div className="w-full h-3 bg-slate-100 dark:bg-[#101C18] rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-emerald-600 dark:bg-[#78B99D] rounded-full transition-all duration-700"
-                    style={{ width: `${Math.min(100, Math.max(2, Number(stage5Pct)))}%` }}
-                  />
+                <div className="mt-2 text-2xl font-bold font-mono text-slate-900 dark:text-[#F1F5F1]">
+                  {recordedSaleCount.toLocaleString()}
                 </div>
               </div>
             </div>
-          </div>
-
-          <div className="mt-5 pt-3.5 border-t border-slate-100 dark:border-[#26372F] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#9BAAA1]">
-            <span className="flex items-center gap-1.5">
-              <CheckCircle className="w-4 h-4 text-emerald-600 dark:text-[#78B99D]" />
-              <span>High intent retention from intent-to-purchase:</span>
-              <strong className="text-slate-800 dark:text-[#F1F5F1] font-mono font-semibold">
-                {intentToPurchaseRetention}%
-              </strong>
-            </span>
-            <span className="font-mono text-[11px] text-slate-400 dark:text-[#9BAAA1]">
-              Attribution Window: 14 Days
-            </span>
           </div>
         </div>
 
-        {/* Right Column (5 cols): Omnichannel Channel Share */}
+        {/* Right Column (5 cols): Action Tap Distribution */}
         <div className="lg:col-span-5 bg-white dark:bg-[#14211D] p-6 rounded-2xl border border-[#D7DED9]/80 dark:border-[#26372F] shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="font-headline font-bold text-base text-slate-900 dark:text-[#F1F5F1]">
-                  Omnichannel Channel Share
+                  Action Tap Distribution
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-0.5">
-                  Revenue and conversion distribution across order touchpoints
+                  Aggregate counts of recorded action taps by channel
                 </p>
               </div>
               <div className="text-right">
-                <div className="text-[11px] text-slate-400 dark:text-[#9BAAA1] font-medium">Avg Order Value (AOV)</div>
+                <div className="text-[11px] text-slate-400 dark:text-[#9BAAA1] font-medium">Total Action Taps</div>
                 <div className="text-sm font-bold font-mono text-slate-900 dark:text-[#F1F5F1]">
-                  {formatETB(activeMetrics.aovETB || 198.26)}
+                  {(telegramTapCount + callTapCount + mapTapCount).toLocaleString()}
                 </div>
               </div>
             </div>
@@ -717,17 +616,17 @@ export function AnalyticsView({
                 <div
                   style={{ width: `${telegramPct}%` }}
                   className="bg-blue-600 rounded-l-md hover:opacity-90 transition-opacity"
-                  title={`Telegram: ${telegramPct}%`}
+                  title={`Telegram taps: ${telegramPct}%`}
                 />
                 <div
                   style={{ width: `${mapPct}%` }}
                   className="bg-emerald-600 dark:bg-[#78B99D] hover:opacity-90 transition-opacity"
-                  title={`In-Store POS: ${mapPct}%`}
+                  title={`Map taps: ${mapPct}%`}
                 />
                 <div
                   style={{ width: `${callPct}%` }}
                   className="bg-amber-500 rounded-r-md hover:opacity-90 transition-opacity"
-                  title={`Direct Phone: ${callPct}%`}
+                  title={`Phone taps: ${callPct}%`}
                 />
               </div>
               <div className="flex justify-between text-[11px] text-slate-400 dark:text-[#9BAAA1] font-mono">
@@ -767,21 +666,21 @@ export function AnalyticsView({
                 </div>
               </div>
 
-              {/* In-Store Recorded Sales */}
+              {/* Map Clicks */}
               <div className="p-3.5 rounded-xl border border-slate-100 dark:border-[#26372F] bg-slate-50/70 dark:bg-[#101C18] flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-[#193629] text-emerald-700 dark:text-[#83D1A5] flex items-center justify-center shrink-0">
-                    <Store className="w-4 h-4" />
+                    <MapPin className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900 dark:text-[#F1F5F1]">In-Store Recorded Sales</span>
+                      <span className="text-xs font-bold text-slate-900 dark:text-[#F1F5F1]">Map Clicks</span>
                       <span className="text-[10px] font-bold font-mono px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-[#193629] text-emerald-800 dark:text-[#83D1A5]">
                         {mapPct}% SHARE
                       </span>
                     </div>
                     <div className="text-[11px] text-slate-500 dark:text-[#9BAAA1]">
-                      Merchant-recorded map touchpoints
+                      Aggregate map touchpoints
                     </div>
                   </div>
                 </div>
@@ -827,15 +726,15 @@ export function AnalyticsView({
         </div>
       </div>
 
-      {/* 4. Bottom Section: Influencer Performance Ledger (Stitch Spec Table) */}
+      {/* 4. Bottom Section: Creator Assignment List */}
       <section className="bg-white dark:bg-[#14211D] rounded-2xl border border-[#D7DED9]/80 dark:border-[#26372F] shadow-xs overflow-hidden">
         {/* Table Header & Search Filter */}
         <div className="px-6 py-4.5 border-b border-slate-100 dark:border-[#26372F] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="font-headline font-bold text-base text-slate-900 dark:text-[#F1F5F1] flex items-center gap-2">
-              <span>Influencer Performance Ledger</span>
+              <span>Creator Assignment List</span>
               <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-[#193629] text-emerald-700 dark:text-[#83D1A5] border border-emerald-200 dark:border-[#264D3A]">
-                {filteredCreatorLedger.length} Creators Tracked
+                {filteredCreatorAssignment.length} Creators Assigned
               </span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-0.5">
@@ -878,7 +777,7 @@ export function AnalyticsView({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-[#26372F]">
-              {filteredCreatorLedger.map((cr) => (
+              {filteredCreatorAssignment.map((cr) => (
                 <tr
                   key={cr.id}
                   className="hover:bg-slate-50/70 dark:hover:bg-[#1A2A24]/60 transition-colors group"
@@ -931,7 +830,7 @@ export function AnalyticsView({
         {/* Table Pagination / Summary Bar */}
         <div className="px-6 py-3.5 bg-slate-50/60 dark:bg-[#101C18] border-t border-slate-100 dark:border-[#26372F] flex items-center justify-between text-xs text-slate-500 dark:text-[#9BAAA1]">
           <div>
-            Showing <span className="font-semibold text-slate-900 dark:text-[#F1F5F1]">{filteredCreatorLedger.length}</span> active creator partnerships
+            Showing <span className="font-semibold text-slate-900 dark:text-[#F1F5F1]">{filteredCreatorAssignment.length}</span> creator assignments
           </div>
           <div className="flex items-center gap-2">
             <span className="font-mono text-xs px-2.5 py-0.5 bg-slate-200/80 dark:bg-[#1A2A24] rounded font-bold text-slate-800 dark:text-[#F1F5F1]">

@@ -1637,7 +1637,7 @@ export function BrandDashboardView({
                       <tr className="text-[11px] font-bold text-slate-500 dark:text-[#9BAAA1] uppercase tracking-wider">
                         <th className="py-2.5 px-3.5 text-left font-bold align-top whitespace-nowrap">Receipt ID</th>
                         <th className="py-2.5 px-3 text-left font-bold align-top">Creator / Campaign</th>
-                        <th className="py-2.5 px-3 text-left font-bold align-top whitespace-nowrap">Channel / Branch</th>
+                        <th className="py-2.5 px-3 text-left font-bold align-top whitespace-nowrap">Sale Notes</th>
                         <th className="py-2.5 px-3 text-left font-bold align-top whitespace-nowrap">Logged Date</th>
                         <th className="py-2.5 px-3 text-right font-bold align-top whitespace-nowrap">Amount</th>
                         <th className="py-2.5 px-3.5 text-right font-bold align-top whitespace-nowrap">Attribution</th>
@@ -1701,7 +1701,7 @@ export function BrandDashboardView({
                               </td>
                               <td className="py-3 px-3 whitespace-nowrap align-top">
                                 <span className="inline-flex items-center gap-1.5 font-medium text-slate-800 dark:text-[#C0CCC4] text-xs leading-tight">
-                                  {sale.campaign.promoCode}
+                                  {sale.notes || "—"}
                                 </span>
                               </td>
                               <td className="py-3 px-3 whitespace-nowrap align-top">

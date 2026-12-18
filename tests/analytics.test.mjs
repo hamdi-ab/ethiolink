@@ -213,3 +213,58 @@ test("calculateFunnelMetrics reports action taps as aggregate counts only", () =
   assert.equal(result.uniqueVisitors, 4, "But only 4 unique visitors");
   assert.notEqual(result.totalClicks, result.uniqueVisitors, "Total clicks != unique visitors (taps are not distinct leads)");
 });
+
+// Package D: Estimated unique visitors may exceed page views (visitors can tap
+// Telegram/call/map without ever generating a PAGE_VIEW event). No funnel
+// percentage may be derived between these non-nested populations.
+test("calculateFunnelMetrics allows unique visitors to exceed page views", () => {
+  const events = [
+    { eventType: "TELEGRAM_CLICK", visitorId: "v1" },
+    { eventType: "TELEGRAM_CLICK", visitorId: "v2" },
+    { eventType: "CALL_CLICK", visitorId: "v3" },
+    { eventType: "MAP_CLICK", visitorId: "v4" },
+    { eventType: "PAGE_VIEW", visitorId: "v1" },
+  ];
+
+  const result = calculateFunnelMetrics(events, []);
+
+  assert.equal(result.pageViews, 1, "Only 1 page view");
+  assert.equal(result.uniqueVisitors, 4, "4 distinct visitors across all event types");
+  assert.ok(result.uniqueVisitors > result.pageViews, "Unique visitors can exceed page views");
+  assert.equal(result.salesConversionRate, 0, "No sales → 0% conversion, no misleading funnel percentage");
+});
+
+// Package D: Copy-code events and recorded sales are counted independently;
+// they are never combined into a single pipeline stage.
+test("calculateFunnelMetrics keeps copy-code events and sales separate", () => {
+  const events = [
+    { eventType: "COPY_CODE", visitorId: "v1" },
+    { eventType: "COPY_CODE", visitorId: "v2" },
+  ];
+  const sales = [
+    { amountETB: 100 },
+  ];
+
+  const result = calculateFunnelMetrics(events, sales);
+
+  assert.equal(result.copyCodeClicks, 2, "2 copy-code events");
+  assert.equal(result.salesCount, 1, "1 recorded sale");
+  assert.notEqual(result.copyCodeClicks, result.salesCount, "Copy-code clicks != sales count");
+});
+
+// Package D: Zero action taps are handled safely without NaN or misleading values
+test("calculateFunnelMetrics handles zero action taps safely", () => {
+  const events = [
+    { eventType: "PAGE_VIEW", visitorId: "v1" },
+  ];
+
+  const result = calculateFunnelMetrics(events, []);
+
+  assert.equal(result.totalClicks, 0);
+  assert.equal(result.telegramClicks, 0);
+  assert.equal(result.callClicks, 0);
+  assert.equal(result.mapClicks, 0);
+  assert.equal(result.copyCodeClicks, 0);
+  assert.equal(result.clickThroughRate, 0);
+  assert.equal(result.salesConversionRate, 0);
+});

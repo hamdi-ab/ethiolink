@@ -114,69 +114,21 @@ export function calculateWeeklyVelocity(
 
 /**
  * Derives operational branch hotspots from recorded sales notes.
- * Only returns branches that have actual attributed sales data.
- * No hardcoded branch names or fabricated fallbacks are used.
+ *
+ * NOTE: The database does not store structured branch or channel information
+ * on sales records. Sale notes are free-text merchant-entered fields, so any
+ * branch/channel attribution derived from them would be a guess, not structured
+ * data. This function intentionally returns an empty array until structured
+ * branch/channel fields are added to the schema (out of scope for Package D).
+ *
+ * No schema changes or migrations are made in this PR.
  */
 export function calculateBranchHotspots(
-  sales: Array<{ amountETB: number | string; notes?: string | null }>
+  _sales: Array<{ amountETB: number | string; notes?: string | null }>
 ): BranchHotspotItem[] {
-  const branchMap = new Map<string, { amountETB: number; count: number; type: "store" | "telegram" | "phone" }>();
-
-  let totalSalesAmount = 0;
-
-  for (const sale of sales) {
-    const amt = Number(sale.amountETB) || 0;
-    totalSalesAmount += amt;
-    const note = (sale.notes || "").toLowerCase();
-
-    let branch: string;
-    let type: "store" | "telegram" | "phone";
-
-    if (note.includes("telegram") || note.includes("bot")) {
-      branch = "Telegram Channel";
-      type = "telegram";
-    } else if (note.includes("phone") || note.includes("call") || note.includes("hotline")) {
-      branch = "Phone Orders";
-      type = "phone";
-    } else if (note.includes("piassa")) {
-      branch = "Piassa Store";
-      type = "store";
-    } else if (note.includes("kazanchis")) {
-      branch = "Kazanchis Store";
-      type = "store";
-    } else {
-      continue; // Only attribute sales where a branch can be identified from notes
-    }
-
-    const curr = branchMap.get(branch);
-    if (curr) {
-      curr.amountETB += amt;
-      curr.count += 1;
-    } else {
-      branchMap.set(branch, { amountETB: amt, count: 1, type });
-    }
-  }
-
-  const result: BranchHotspotItem[] = [];
-
-  for (const [name, data] of branchMap.entries()) {
-    let sharePercent = 0;
-    if (totalSalesAmount > 0) {
-      sharePercent = Math.round((data.amountETB / totalSalesAmount) * 100);
-    }
-
-    result.push({
-      name,
-      channelName: data.type === "telegram" ? "Telegram" : data.type === "phone" ? "Phone" : "In-Store POS",
-      type: data.type,
-      sharePercent,
-      amountETB: data.amountETB,
-      salesCount: data.count,
-    });
-  }
-
-  // Sort descending by share percentage
-  return result.sort((a, b) => b.sharePercent - a.sharePercent);
+  // No structured branch/channel data is stored on sales records.
+  // Returning empty results rather than inferring from free-text notes.
+  return [];
 }
 
 /**

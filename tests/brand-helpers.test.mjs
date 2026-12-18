@@ -47,7 +47,7 @@ test("calculateWeeklyVelocity aggregates sales into 7-day chronological buckets"
   assert.equal(buckets[2].count, 1);
 });
 
-test("calculateBranchHotspots derives percentage shares from sales notes only", () => {
+test("calculateBranchHotspots returns empty array — no structured branch/channel data stored", () => {
   const sales = [
     { amountETB: 1000, notes: "Piassa store POS" },
     { amountETB: 3000, notes: "Telegram bot checkout" },
@@ -55,18 +55,7 @@ test("calculateBranchHotspots derives percentage shares from sales notes only", 
   ];
 
   const hotspots = calculateBranchHotspots(sales);
-  assert.ok(hotspots.length >= 1);
-
-  const telegramHotspot = hotspots.find((h) => h.name === "Telegram Channel");
-  const piassaHotspot = hotspots.find((h) => h.name === "Piassa Store");
-  const phoneHotspot = hotspots.find((h) => h.name === "Phone Orders");
-
-  assert.ok(telegramHotspot);
-  assert.ok(piassaHotspot);
-  assert.ok(phoneHotspot);
-  assert.equal(telegramHotspot.sharePercent, 67); // 3000 / 4500 ≈ 67%
-  assert.equal(piassaHotspot.sharePercent, 22); // 1000 / 4500 ≈ 22%
-  assert.equal(phoneHotspot.sharePercent, 11); // 500 / 4500 ≈ 11%
+  assert.equal(hotspots.length, 0, "No structured branch/channel attribution inferred from free-text notes");
 });
 
 test("calculateBranchHotspots returns empty array when no sales have identifiable branches", () => {
