@@ -84,9 +84,9 @@ export const translations: Record<Language, Translations> = {
     storeHours: "Mon - Sat: 8:00 AM - 9:00 PM",
     getDirections: "Get Directions to Store",
     inStoreNotice: "Present code to the cashier prior to billing to claim discount.",
-    verifiedGuarantee: "100% Verified Merchant Guarantee",
+    verifiedGuarantee: "Merchant-Reported Campaign Data",
     verifiedGuaranteeDesc:
-      "Attribution tracked via EthioLink SDK. Authentic Ethiopian merchant guarantee and order fulfillment monitoring.",
+      "Campaign attribution is tracked via EthioLink links and promo codes. Sales are recorded by the merchant and are not independently verified by EthioLink; offers and order fulfillment are managed by the merchant.",
     officialPartner: "Official Attribution Partner",
     activeBadge: "Active",
     specialOfferBanner: "SPECIAL PARTNER OFFER",
@@ -131,9 +131,9 @@ export const translations: Record<Language, Translations> = {
     storeHours: "ሰኞ - ቅዳሜ፡ ከጠዋቱ 2:00 - ማታ 3:00",
     getDirections: "ወደ ሱቁ አቅጣጫ ይመልከቱ",
     inStoreNotice: "ቅናሹን ለማግኘት ክፍያ ከመፈጸምዎ በፊት ኮዱን ለካሺሩ ያሳዩ።",
-    verifiedGuarantee: "100% የተረጋገጠ የነጋዴ ዋስትና",
+    verifiedGuarantee: "በነጋዴ የተመዘገበ የዘመቻ መረጃ",
     verifiedGuaranteeDesc:
-      "በEthioLink ቴክኖሎጂ የተረጋገጠ ግብይት። ትክክለኛ የኢትዮጵያ ነጋዴዎች ዋስትና እና የትዕዛዝ ቁጥጥር።",
+      "የዘመቻ ተሳትፎ በEthioLink አገናኞች እና ፕሮሞ ኮዶች ይከታተላል። ሽያጮች በነጋዴው ይመዘገባሉ እና በEthioLink ተለይተው አልተረጋገጡም፤ ቅናሾች እና የትዕዛዝ ማስፈጸሚያ በነጋዴው ይተዳደራሉ።",
     officialPartner: "ይፋዊ የአጋርነት ተባባሪ",
     activeBadge: "ንቁ",
     specialOfferBanner: "ልዩ የአጋርነት ቅናሽ",

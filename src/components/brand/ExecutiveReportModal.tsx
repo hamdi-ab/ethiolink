@@ -72,10 +72,10 @@ export function ExecutiveReportModal({
             </div>
             <div>
               <h2 id="report-modal-title" className="font-headline font-bold text-sm text-slate-900 dark:text-[#F1F5F1]">
-                Executive Attribution Report
+                Campaign Performance Report
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-[#9BAAA1]">
-                Official Board &amp; Audit-Ready Summary
+                Merchant-Reported Activity Summary
               </p>
             </div>
           </div>
@@ -116,7 +116,7 @@ export function ExecutiveReportModal({
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <span className="text-[11px] font-black uppercase tracking-widest text-emerald-700 dark:text-[#83D1A5] bg-emerald-50 dark:bg-[#193629] px-2.5 py-0.5 rounded border border-emerald-200 dark:border-[#264D3A] print:border-emerald-700 print:text-emerald-800">
-                  EthioLink Verified
+                  Merchant-Reported Data
                 </span>
                 <span className="text-xs text-slate-400 dark:text-[#9BAAA1] print:text-slate-600 font-mono">
                   {generatedTimestamp}
@@ -126,14 +126,14 @@ export function ExecutiveReportModal({
                 {brandName}
               </h1>
               <p className="text-xs text-slate-500 dark:text-[#9BAAA1] print:text-slate-700 mt-1">
-                Executive Promotional Attribution &amp; Omnichannel Performance Statement
+                Campaign Activity &amp; Merchant-Recorded Sales Statement
               </p>
             </div>
 
             <div className="flex sm:flex-col items-end gap-1 text-right">
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-[#C0CCC4] print:text-black">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-[#78B99D]" />
-                <span>Audit Certificate</span>
+                <span>Report Summary</span>
               </div>
               <div className="text-[11px] text-slate-400 dark:text-[#9BAAA1] print:text-slate-600 font-mono">
                 Scope: {activeCampaign ? activeCampaign.campaignName : `All Active Campaigns (${targetCampaigns.length})`}
@@ -148,19 +148,19 @@ export function ExecutiveReportModal({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 print:break-inside-avoid">
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#101C18] border border-slate-200/80 dark:border-[#26372F] print:bg-slate-50 print:border-slate-300">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#9BAAA1] print:text-slate-600">
-                Reported Gross Sales
+                Reported Revenue
               </span>
               <div className="text-xl sm:text-2xl font-black font-mono text-emerald-700 dark:text-[#83D1A5] print:text-emerald-800 mt-1">
                 {formatETB(metrics.totalRevenueETB)}
               </div>
               <div className="text-[10px] text-slate-500 dark:text-[#9BAAA1] print:text-slate-600 mt-1">
-                Merchant-recorded in-store &amp; POS
+                Merchant-reported; not independently verified
               </div>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#101C18] border border-slate-200/80 dark:border-[#26372F] print:bg-slate-50 print:border-slate-300">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#9BAAA1] print:text-slate-600">
-                Merchant-Recorded Orders
+                Recorded Sales
               </span>
               <div className="text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-[#F1F5F1] print:text-black mt-1">
                 {metrics.salesCount.toLocaleString()}
@@ -172,7 +172,7 @@ export function ExecutiveReportModal({
 
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#101C18] border border-slate-200/80 dark:border-[#26372F] print:bg-slate-50 print:border-slate-300">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-[#9BAAA1] print:text-slate-600">
-                Funnel Conversion Rate
+                Recorded Sales Rate
               </span>
               <div className="text-xl sm:text-2xl font-black font-mono text-indigo-700 dark:text-[#93C5FD] print:text-indigo-900 mt-1">
                 {metrics.salesConversionRate}%
@@ -200,10 +200,10 @@ export function ExecutiveReportModal({
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#26372F] pb-2 print:border-slate-300">
               <h3 className="font-headline font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-[#C0CCC4] print:text-black flex items-center gap-1.5">
                 <Layers className="w-4 h-4 text-emerald-600 dark:text-[#78B99D]" />
-                <span>Conversion Pipeline Progression</span>
+                <span>Campaign Activity Progression</span>
               </h3>
               <span className="text-[11px] text-slate-400 dark:text-[#9BAAA1] print:text-slate-600">
-                Efficiency: {metrics.salesConversionRate}%
+                Recorded sales rate: {metrics.salesConversionRate}%
               </span>
             </div>
 
@@ -230,14 +230,14 @@ export function ExecutiveReportModal({
               </div>
 
               <div className="p-3 rounded-xl bg-amber-50/40 dark:bg-[#101C18] border border-transparent dark:border-[#26372F]/50 print:border-slate-300">
-                <div className="text-[11px] text-amber-700 dark:text-[#F0B85C] print:text-slate-600 font-bold uppercase">4. Orders</div>
+                <div className="text-[11px] text-amber-700 dark:text-[#F0B85C] print:text-slate-600 font-bold uppercase">4. Recorded Sales</div>
                 <div className="text-base font-black font-mono mt-1 text-slate-900 dark:text-[#F1F5F1] print:text-black">
                   {metrics.salesCount.toLocaleString()}
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-emerald-50/40 dark:bg-[#193629]/40 border border-transparent dark:border-[#264D3A] print:border-slate-300">
-                <div className="text-[11px] text-emerald-800 dark:text-[#83D1A5] print:text-slate-600 font-bold uppercase">5. Gross ETB</div>
+                <div className="text-[11px] text-emerald-800 dark:text-[#83D1A5] print:text-slate-600 font-bold uppercase">5. Reported ETB</div>
                 <div className="text-sm sm:text-base font-black font-mono mt-1 text-emerald-700 dark:text-[#83D1A5] print:text-emerald-900">
                   {formatETB(metrics.totalRevenueETB)}
                 </div>
@@ -306,9 +306,9 @@ export function ExecutiveReportModal({
                     <th className="py-2 px-2">Promo Code</th>
                     <th className="py-2 px-2 text-right">Views</th>
                     <th className="py-2 px-2 text-right">Taps</th>
-                    <th className="py-2 px-2 text-right">Orders</th>
-                    <th className="py-2 px-2 text-right">Revenue (ETB)</th>
-                    <th className="py-2 px-2 text-right">Conv. Rate</th>
+                    <th className="py-2 px-2 text-right">Recorded Sales</th>
+                    <th className="py-2 px-2 text-right">Reported Revenue (ETB)</th>
+                    <th className="py-2 px-2 text-right">Recorded Sales Rate</th>
                     <th className="py-2 px-2 text-center">Status</th>
                   </tr>
                 </thead>
@@ -363,16 +363,16 @@ export function ExecutiveReportModal({
             </div>
             <ul className="list-disc list-inside space-y-1 text-slate-600 dark:text-[#9BAAA1] print:text-slate-700 leading-relaxed">
               <li>
-                <strong>Merchant-Recorded Redemptions:</strong> Sales and revenue values reflect in-store transaction receipts manually recorded by store staff upon promo code or QR presentation, rather than independent bank/clearinghouse settlements.
+                <strong>Merchant-Recorded Sales:</strong> Sales and revenue values reflect in-store sales manually entered by brand staff when a customer presents a promo code, rather than independently verified transactions, POS feeds, bank records, or payment settlements.
               </li>
               <li>
-                <strong>Aggregate Funnel Progression:</strong> The 5-stage conversion pipeline measures aggregate traffic volume and channel touchpoints, not deterministic end-to-end individual consumer tracking.
+                <strong>Aggregate Funnel Progression:</strong> The 5-stage activity pipeline measures aggregate traffic volume and channel touchpoints, not deterministic end-to-end individual consumer tracking.
               </li>
               <li>
-                <strong>Multi-Touch Causality:</strong> Transactions are attributed to promotional campaigns; EthioLink does not claim that every recorded sale was exclusively caused by an individual creator.
+                <strong>Multi-Touch Causality:</strong> Recorded sales are associated with a campaign; EthioLink does not claim that every recorded sale was exclusively caused by an individual creator.
               </li>
               <li>
-                <strong>Gross Revenue Scope:</strong> Reported revenue represents gross recorded sales volume (PRD FR-030) before merchant cost of goods, taxes, or operating expenses, and is not a measure of net merchant profit.
+                <strong>Reported Revenue Scope:</strong> Reported revenue represents gross recorded sales volume (PRD FR-030) before merchant cost of goods, taxes, or operating expenses, and is not a measure of net merchant profit.
               </li>
             </ul>
           </div>
@@ -381,15 +381,15 @@ export function ExecutiveReportModal({
           <div className="pt-6 border-t border-slate-200 dark:border-[#26372F] text-slate-400 dark:text-[#9BAAA1] text-[10px] flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:border-slate-300 print:text-slate-600 print:break-inside-avoid">
             <div>
               <p className="font-semibold text-slate-600 dark:text-[#C0CCC4] print:text-black">
-                EthioLink Certified Telemetry &amp; POS Attribution Ledger
+                EthioLink Campaign Telemetry &amp; Recorded Sales Summary
               </p>
               <p className="mt-0.5">
-                Financial records and conversion metrics are calculated from immutable timestamped telemetry events and verified in-store POS receipts.
+                Report metrics are calculated from timestamped telemetry events and sales entered by merchant staff; sales and revenue are reported by the merchant and are not independently verified by EthioLink.
               </p>
             </div>
             <div className="text-right font-mono shrink-0">
               <div>System: EthioLink Engine v2.4</div>
-              <div>Certified: {generatedTimestamp}</div>
+              <div>Generated: {generatedTimestamp}</div>
             </div>
           </div>
         </div>

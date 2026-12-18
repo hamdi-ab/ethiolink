@@ -73,11 +73,11 @@ test("generateSummaryCSV produces valid RFC 4180 CSV with executive headers", ()
 
   // Check metadata banner
   assert.match(csv, /# Brand Executive Performance Report - Bole Roasters/);
-  assert.match(csv, /# Total Attributed Revenue: ETB 125,000.50/);
-  assert.match(csv, /# Total Verified Conversions: 45/);
+  assert.match(csv, /# Total Reported Revenue: ETB 125,000.50/);
+  assert.match(csv, /# Total Recorded Sales: 45/);
 
   // Check CSV header
-  assert.match(csv, /Campaign Name,Slug,Promo Code,Status,Views,Unique Visitors,Total Clicks,Telegram Clicks,Call Clicks,Map Clicks,Copy Code Clicks,Sales Count,Gross Revenue \(ETB\),AOV \(ETB\),Conversion Rate \(%\),Assigned Creators/);
+  assert.match(csv, /Campaign Name,Slug,Promo Code,Status,Views,Estimated Unique Visitors,Total Clicks,Telegram Clicks,Call Clicks,Map Clicks,Copy Code Clicks,Recorded Sales,Reported Revenue \(ETB\),AOV \(ETB\),Recorded Sales Rate \(%\),Assigned Creators/);
 
   // Check campaign row with escaped quotes and commas
   assert.match(csv, /"Bole Launch, ""Special""",bole-launch,BOLE20,ACTIVE,800,550,340,220,50,30,40,30,85000.00,2833.33,3.75%,"Abel Tesfaye \(@abel_eth\), Sara Biruk"/);
@@ -100,8 +100,8 @@ test("generateSummaryCSV handles empty campaigns list safely", () => {
   };
 
   const csv = generateSummaryCSV("New Brand", [], emptySummary, new Date("2026-10-26T10:00:00Z"));
-  assert.match(csv, /# Total Attributed Revenue: ETB 0.00/);
-  assert.match(csv, /# Total Verified Conversions: 0/);
+  assert.match(csv, /# Total Reported Revenue: ETB 0.00/);
+  assert.match(csv, /# Total Recorded Sales: 0/);
   assert.ok(csv.includes("Campaign Name,Slug,Promo Code"));
 });
 
@@ -127,16 +127,16 @@ test("generateAuditCSV produces chronologically structured audit ledger", () => 
       visitorOrReceiptId: "REC-90812",
       amountETB: 3500.0,
       staffName: "Dawit Cashier",
-      notes: "Cash payment, verified by manager",
+      notes: "Cash payment, recorded by manager",
     },
   ];
 
   const csv = generateAuditCSV("Bole Roasters", auditEntries, new Date("2026-10-26T10:00:00Z"));
 
-  assert.match(csv, /# EthioLink Omnichannel Audit & Redemption Ledger - Bole Roasters/);
-  assert.match(csv, /Timestamp,Record Type,Campaign Name,Promo Code,Channel \/ Action,Identifier \/ Receipt,Amount \(ETB\),Cashier \/ Staff,Notes/);
+  assert.match(csv, /# EthioLink Campaign Activity & Recorded Sales Ledger - Bole Roasters/);
+  assert.match(csv, /Timestamp,Record Type,Campaign Name,Promo Code,Channel \/ Action,Identifier \/ Reference,Amount \(ETB\),Cashier \/ Staff,Notes/);
   assert.match(csv, /2026-10-26T09:15:00.000Z,EVENT,Meskel Fest,MESKEL50,TELEGRAM_CLICK,vis-1234-uuid,,,Referral from Telegram channel/);
-  assert.match(csv, /2026-10-26T09:30:00.000Z,SALE,Meskel Fest,MESKEL50,IN_STORE_REDEMPTION,REC-90812,3500.00,Dawit Cashier,"Cash payment, verified by manager"/);
+  assert.match(csv, /2026-10-26T09:30:00.000Z,SALE,Meskel Fest,MESKEL50,IN_STORE_REDEMPTION,REC-90812,3500.00,Dawit Cashier,"Cash payment, recorded by manager"/);
 });
 
 test("generateAuditCSV handles empty audit entries safely", () => {

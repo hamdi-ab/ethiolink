@@ -473,7 +473,7 @@ export function CampaignLanding({ campaign }: { campaign: CampaignData }) {
           </div>
         </section>
 
-        {/* 100% Verified Guarantee Card */}
+        {/* Merchant-Reported Campaign Summary Card */}
         <section className="bg-emerald-50/60 dark:bg-[#0B1A17] border border-emerald-200/70 dark:border-[#1E3B33] rounded-2xl p-4 flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-emerald-600/10 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
             <ShieldCheck className="w-5 h-5" />
@@ -496,7 +496,7 @@ export function CampaignLanding({ campaign }: { campaign: CampaignData }) {
             <span>EthioLink Attribution Platform</span>
           </div>
           <div className="text-[11px] text-slate-400 dark:text-slate-500 flex items-center justify-center gap-2 flex-wrap">
-            <span>Verified Attribution Guarantee</span>
+            <span>Campaign Attribution Summary</span>
             <span>•</span>
             <span>Telegram Support</span>
             <span>•</span>
@@ -633,7 +633,7 @@ export function CampaignConcluded({
       <footer className="mt-8 text-center flex flex-col items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500">
         <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
           <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Verified by EthioLink Attribution Engine</span>
+          <span>Tracked by EthioLink Campaign Attribution</span>
         </div>
         <p className="text-[11px]">{t.poweredBy} • Addis Ababa, Ethiopia</p>
       </footer>

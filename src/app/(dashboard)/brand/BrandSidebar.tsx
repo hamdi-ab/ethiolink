@@ -1009,7 +1009,7 @@ export const BrandSidebar = React.memo(function BrandSidebar({
                     Merchant Business Profile
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-[#9BAAA1]">
-                    Verified store context &amp; branch details
+                    Store context &amp; branch details
                   </p>
                 </div>
               </div>
@@ -1162,12 +1162,12 @@ export const BrandSidebar = React.memo(function BrandSidebar({
                         Telebirr SuperApp QR
                       </span>
                       <span className="text-[11px] text-slate-500 dark:text-[#9BAAA1]">
-                        Instant webhook &amp; receipt verification
+                        No payment integration connected
                       </span>
                     </div>
                   </div>
-                  <span className="text-[11px] font-bold text-emerald-700 dark:text-[#83D1A5] bg-emerald-100 dark:bg-[#193629] px-2 py-0.5 rounded-md">
-                    OPERATIONAL
+                  <span className="text-[11px] font-bold text-slate-600 dark:text-[#9BAAA1] bg-slate-100 dark:bg-[#193629] px-2 py-0.5 rounded-md">
+                    NOT CONNECTED
                   </span>
                 </div>
 
@@ -1179,12 +1179,12 @@ export const BrandSidebar = React.memo(function BrandSidebar({
                         CBE Birr USSD &amp; Mobile
                       </span>
                       <span className="text-[11px] text-slate-500 dark:text-[#9BAAA1]">
-                        Direct transaction reference matching
+                        No bank feed connected; sales recorded manually
                       </span>
                     </div>
                   </div>
-                  <span className="text-[11px] font-bold text-emerald-700 dark:text-[#83D1A5] bg-emerald-100 dark:bg-[#193629] px-2 py-0.5 rounded-md">
-                    LIVE INGEST
+                  <span className="text-[11px] font-bold text-slate-600 dark:text-[#9BAAA1] bg-slate-100 dark:bg-[#193629] px-2 py-0.5 rounded-md">
+                    NOT CONNECTED
                   </span>
                 </div>
 
