@@ -201,7 +201,6 @@ export function SalesTerminal({
   const discountETB = Math.round(cartSubtotal * discountRate * 100) / 100;
   const finalAmountDue = Math.max(0, Math.round((cartSubtotal - discountETB) * 100) / 100);
   const vatIncludedETB = Math.round((finalAmountDue * (15 / 115)) * 100) / 100;
-  const creatorCommissionETB = Math.round(finalAmountDue * 0.1 * 100) / 100;
 
   // Cart Handlers
   const handleUpdateQuantity = (id: string, delta: number) => {
@@ -730,14 +729,6 @@ export function SalesTerminal({
                     </span>
                     <span className="font-bold text-slate-800 dark:text-slate-100">
                       20% Partner Discount
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-slate-500 dark:text-[#9BAAA1] block text-[10px] uppercase font-label">
-                      Creator Attribution
-                    </span>
-                    <span className="font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800 inline-block font-mono">
-                      10% Commission ({formatETB(creatorCommissionETB)})
                     </span>
                   </div>
                 </div>

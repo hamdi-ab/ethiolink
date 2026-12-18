@@ -48,7 +48,7 @@ test("calculateFunnelMetrics accurately counts unique visitors and action taps",
   assert.equal(result.totalRevenueETB, 1000.0, "Sum of 450.50 + 549.50 must be exactly 1000.00");
   assert.equal(result.aovETB, 500.0, "AOV must be 1000 / 2 = 500.00");
   assert.equal(result.clickThroughRate, 100.0, "4 clicks / 4 views = 100.0%");
-  assert.equal(result.salesConversionRate, 50.0, "2 sales / 4 views = 50.0%");
+  assert.equal(result.salesConversionRate, 66.7, "2 sales / 3 unique visitors = 66.7%");
 });
 
 test("calculateFunnelMetrics eliminates floating-point drift on decimal currency additions", () => {
@@ -87,4 +87,129 @@ test("GET /api/analytics rejects Staff members with 403 Forbidden", async () => 
 
   const res = await getAnalytics(req);
   assert.equal(res.status, 403, "Staff must be strictly forbidden from business financial analytics");
+});
+
+// Package D: Unique visitors count distinct visitor IDs across all event types
+test("calculateFunnelMetrics counts distinct visitor IDs across all event types (not only PAGE_VIEW)", () => {
+  const events = [
+    { eventType: "PAGE_VIEW", visitorId: "visitor-1" },
+    { eventType: "TELEGRAM_CLICK", visitorId: "visitor-2" },
+    { eventType: "CALL_CLICK", visitorId: "visitor-3" },
+    { eventType: "MAP_CLICK", visitorId: "visitor-2" }, // repeat visitor, different event type
+    { eventType: "COPY_CODE", visitorId: "visitor-1" }, // repeat visitor, different event type
+  ];
+
+  const result = calculateFunnelMetrics(events, []);
+
+  assert.equal(result.uniqueVisitors, 3, "Must count 3 distinct visitors across all event types");
+  assert.equal(result.pageViews, 1, "Only 1 PAGE_VIEW event");
+  assert.equal(result.telegramClicks, 1);
+  assert.equal(result.callClicks, 1);
+  assert.equal(result.mapClicks, 1);
+  assert.equal(result.copyCodeClicks, 1);
+  assert.equal(result.totalClicks, 4);
+});
+
+// Package D: Repeated events from same visitor do not inflate unique visitor count
+test("calculateFunnelMetrics does not inflate unique visitors from repeated events", () => {
+  const events = [
+    { eventType: "PAGE_VIEW", visitorId: "visitor-1" },
+    { eventType: "PAGE_VIEW", visitorId: "visitor-1" },
+    { eventType: "PAGE_VIEW", visitorId: "visitor-1" },
+    { eventType: "TELEGRAM_CLICK", visitorId: "visitor-1" },
+    { eventType: "TELEGRAM_CLICK", visitorId: "visitor-1" },
+  ];
+
+  const result = calculateFunnelMetrics(events, []);
+
+  assert.equal(result.uniqueVisitors, 1, "Repeated events from same visitor count as 1 unique visitor");
+  assert.equal(result.pageViews, 3);
+  assert.equal(result.telegramClicks, 2);
+});
+
+// Package D: Missing or invalid visitor IDs do not become a shared visitor
+test("calculateFunnelMetrics ignores missing or invalid visitor IDs", () => {
+  const events = [
+    { eventType: "PAGE_VIEW", visitorId: "visitor-1" },
+    { eventType: "PAGE_VIEW", visitorId: "" }, // empty string
+    { eventType: "PAGE_VIEW", visitorId: null }, // null
+    { eventType: "PAGE_VIEW", visitorId: undefined }, // undefined
+    { eventType: "PAGE_VIEW", visitorId: "visitor-2" },
+  ];
+
+  const result = calculateFunnelMetrics(events, []);
+
+  assert.equal(result.uniqueVisitors, 2, "Only valid visitor IDs count");
+  assert.equal(result.pageViews, 5);
+});
+
+// Package D: Zero visitors handled safely (no NaN, Infinity, or misleading percentages)
+test("calculateFunnelMetrics handles zero visitors safely", () => {
+  const events = [
+    { eventType: "PAGE_VIEW", visitorId: "" },
+    { eventType: "PAGE_VIEW", visitorId: null },
+  ];
+
+  const result = calculateFunnelMetrics(events, []);
+
+  assert.equal(result.uniqueVisitors, 0);
+  assert.equal(result.salesConversionRate, 0, "Zero visitors → 0% conversion, not NaN");
+  assert.equal(result.clickThroughRate, 0);
+  assert.equal(result.aovETB, 0);
+});
+
+// Package D: Sales conversion uses recorded sales divided by estimated unique visitors
+test("calculateFunnelMetrics computes sales conversion as sales / unique visitors", () => {
+  const events = [
+    { eventType: "PAGE_VIEW", visitorId: "v1" },
+    { eventType: "PAGE_VIEW", visitorId: "v2" },
+    { eventType: "PAGE_VIEW", visitorId: "v3" },
+    { eventType: "PAGE_VIEW", visitorId: "v4" },
+    { eventType: "PAGE_VIEW", visitorId: "v5" },
+  ];
+  const sales = [
+    { amountETB: 100 },
+    { amountETB: 200 },
+  ];
+
+  const result = calculateFunnelMetrics(events, sales);
+
+  assert.equal(result.salesCount, 2);
+  assert.equal(result.uniqueVisitors, 5);
+  assert.equal(result.salesConversionRate, 40.0, "2 sales / 5 unique visitors = 40.0%");
+});
+
+// Package D: Voided sales excluded from conversion rate
+test("calculateFunnelMetrics excludes voided sales from conversion rate", () => {
+  const events = [
+    { eventType: "PAGE_VIEW", visitorId: "v1" },
+    { eventType: "PAGE_VIEW", visitorId: "v2" },
+  ];
+  const sales = [
+    { amountETB: 100, isVoided: false },
+    { amountETB: 200, isVoided: true },
+  ];
+
+  const result = calculateFunnelMetrics(events, sales);
+
+  assert.equal(result.salesCount, 1, "Voided sale excluded");
+  assert.equal(result.salesConversionRate, 50.0, "1 sale / 2 unique visitors = 50.0%");
+});
+
+// Package D: Action taps are aggregate metrics, not distinct leads or verified conversions
+test("calculateFunnelMetrics reports action taps as aggregate counts only", () => {
+  const events = [
+    { eventType: "TELEGRAM_CLICK", visitorId: "v1" },
+    { eventType: "TELEGRAM_CLICK", visitorId: "v1" },
+    { eventType: "CALL_CLICK", visitorId: "v2" },
+    { eventType: "MAP_CLICK", visitorId: "v3" },
+    { eventType: "COPY_CODE", visitorId: "v4" },
+  ];
+
+  const result = calculateFunnelMetrics(events, []);
+
+  assert.equal(result.totalClicks, 5);
+  assert.equal(result.telegramClicks, 2, "Same visitor tapping twice = 2 taps");
+  assert.equal(result.uniqueVisitors, 4, "But only 4 unique visitors");
+  assert.notEqual(result.totalClicks, result.uniqueVisitors, "Total clicks != unique visitors (taps are not distinct leads)");
 });

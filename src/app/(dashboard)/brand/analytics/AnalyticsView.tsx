@@ -19,8 +19,6 @@ import {
 import {
   Send,
   Phone,
-  MapPin,
-  TrendingUp,
   ArrowLeft,
   Filter,
   Download,
@@ -35,10 +33,8 @@ import {
   Printer,
   Table,
   ShieldCheck,
-  Zap,
   Search,
   Store,
-  Rocket,
   MoreVertical,
   Activity,
   CreditCard,
@@ -92,167 +88,80 @@ export function AnalyticsView({
 
   const sanitizedBrandName = brandName.toLowerCase().replace(/[^a-z0-9]+/g, "_");
 
-  // Omnichannel Channel Share calculations
-  const totalTouchpoints = activeMetrics.totalClicks > 0 ? activeMetrics.totalClicks : 100;
+  // Channel share calculations — real telemetry only, no fabricated fallbacks
+  const totalTouchpoints = activeMetrics.totalClicks;
   const rawTg = activeMetrics.telegramClicks;
   const rawCall = activeMetrics.callClicks;
   const rawMap = activeMetrics.mapClicks;
 
-  const telegramPct = activeMetrics.totalClicks > 0
+  const telegramPct = totalTouchpoints > 0
     ? Math.round((rawTg / totalTouchpoints) * 100)
-    : 58;
-  const mapPct = activeMetrics.totalClicks > 0
+    : 0;
+  const mapPct = totalTouchpoints > 0
     ? Math.round((rawMap / totalTouchpoints) * 100)
-    : 31;
-  const callPct = activeMetrics.totalClicks > 0
+    : 0;
+  const callPct = totalTouchpoints > 0
     ? Math.round((rawCall / totalTouchpoints) * 100)
-    : 11;
+    : 0;
 
-  // Pipeline Stage Volumes (with realistic fallbacks matching Stitch spec 71260bb1/f7004aa8)
-  const stage1Impressions = activeMetrics.pageViews > 0 ? activeMetrics.pageViews : 48200;
-  const stage2Visits = activeMetrics.uniqueVisitors > 0 ? activeMetrics.uniqueVisitors : 12450;
-  const stage3Intent = activeMetrics.totalClicks > 0 ? activeMetrics.totalClicks : 4120;
-  const stage4Scans = activeMetrics.copyCodeClicks > 0
-    ? activeMetrics.copyCodeClicks + activeMetrics.salesCount
-    : 1580;
-  const stage5Sales = activeMetrics.salesCount > 0 ? activeMetrics.salesCount : 1240;
+  // Pipeline Stage Volumes — real telemetry only, no fabricated fallbacks
+  const stage1Impressions = activeMetrics.pageViews;
+  const stage2Visits = activeMetrics.uniqueVisitors;
+  const stage3Intent = activeMetrics.totalClicks;
+  const stage4Scans = activeMetrics.copyCodeClicks + activeMetrics.salesCount;
+  const stage5Sales = activeMetrics.salesCount;
 
-  const stage2Pct = ((stage2Visits / stage1Impressions) * 100).toFixed(1);
-  const stage3Pct = ((stage3Intent / stage1Impressions) * 100).toFixed(1);
-  const stage4Pct = ((stage4Scans / stage1Impressions) * 100).toFixed(1);
-  const stage5Pct = ((stage5Sales / stage1Impressions) * 100).toFixed(1);
+  const stage2Pct = stage1Impressions > 0
+    ? ((stage2Visits / stage1Impressions) * 100).toFixed(1)
+    : "0.0";
+  const stage3Pct = stage1Impressions > 0
+    ? ((stage3Intent / stage1Impressions) * 100).toFixed(1)
+    : "0.0";
+  const stage4Pct = stage1Impressions > 0
+    ? ((stage4Scans / stage1Impressions) * 100).toFixed(1)
+    : "0.0";
+  const stage5Pct = stage1Impressions > 0
+    ? ((stage5Sales / stage1Impressions) * 100).toFixed(1)
+    : "0.0";
 
   const intentToPurchaseRetention = stage3Intent > 0
     ? ((stage5Sales / stage3Intent) * 100).toFixed(1)
-    : "30.1";
-
-  // Channel share monetary values
-  const grossTotal = activeMetrics.totalRevenueETB > 0 ? activeMetrics.totalRevenueETB : 245850;
-  const tgRevETB = Math.round(grossTotal * (telegramPct / 100));
-  const posRevETB = Math.round(grossTotal * (mapPct / 100));
-  const callRevETB = Math.max(0, grossTotal - tgRevETB - posRevETB);
+    : "0.0";
 
   // Derived Creator Roster for Influencer Performance Ledger
+  // PRD FR-036: creator dashboard must not include commission or payout surfaces.
+  // Campaign-level attribution only — no per-creator revenue split or commission inference.
   const creatorLedgerItems = useMemo(() => {
     const list: Array<{
       id: string;
       name: string;
       handle: string;
       initials: string;
-      reach: string;
-      channelType: string;
-      orders: number;
-      revenueETB: number;
-      revenueSharePct: number;
-      commissionETB: number;
-      payoutMethod: string;
-      roiMultiple: number;
+      campaignsCount: number;
       status: string;
     }> = [];
 
     // Extract creators from live database campaigns
-    let orderCounter = 0;
-    campaigns.forEach((camp, cIdx) => {
-      (camp.creators || []).forEach((cr, crIdx) => {
+    campaigns.forEach((camp) => {
+      (camp.creators || []).forEach((cr) => {
         const parts = cr.name.trim().split(" ");
         const initials = parts.length > 1
           ? `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase()
           : cr.name.slice(0, 2).toUpperCase();
 
-        const shareOfCamp = 1 / Math.max(1, camp.creators.length);
-        const allocatedRev = (camp.totalRevenueETB || 60000) * shareOfCamp;
-        const allocatedOrders = Math.max(1, Math.round((camp.salesCount || 100) * shareOfCamp));
-        const totalRev = grossTotal || 1;
-        const revSharePct = Math.round((allocatedRev / totalRev) * 1000) / 10;
-        const commission = Math.round(allocatedRev * 0.1);
-
         list.push({
-          id: `cr-${cIdx}-${crIdx}`,
+          id: `cr-${camp.campaignId}-${cr.telegramUsername || cr.name}`,
           name: cr.name,
-          handle: cr.telegramUsername ? `@${cr.telegramUsername.replace("@", "")}` : `@creator_${orderCounter + 1}`,
+          handle: cr.telegramUsername ? `@${cr.telegramUsername.replace("@", "")}` : `@creator`,
           initials,
-          reach: `${(80 + orderCounter * 25)}K`,
-          channelType: orderCounter % 2 === 0 ? "TikTok / IG" : "Telegram Channel",
-          orders: allocatedOrders,
-          revenueETB: allocatedRev,
-          revenueSharePct: revSharePct,
-          commissionETB: commission,
-          payoutMethod: orderCounter % 2 === 0 ? "Via Telebirr Pay" : "Direct CBE Transfer",
-          roiMultiple: 10.0,
-          status: "Active",
+          campaignsCount: 1,
+          status: "Assigned",
         });
-        orderCounter++;
       });
     });
 
-    // If no creators currently mapped in DB, populate Stitch spec benchmark roster
-    if (list.length === 0) {
-      return [
-        {
-          id: "cr-stitch-1",
-          name: "Meron B.",
-          handle: "@ethio_lifestyle",
-          initials: "MB",
-          reach: "120K",
-          channelType: "TikTok / IG",
-          orders: 420,
-          revenueETB: 84500,
-          revenueSharePct: 34.3,
-          commissionETB: 8450,
-          payoutMethod: "Via Telebirr Pay",
-          roiMultiple: 10.0,
-          status: "Active",
-        },
-        {
-          id: "cr-stitch-2",
-          name: "Yared K.",
-          handle: "@addisfoodie",
-          initials: "YK",
-          reach: "85K",
-          channelType: "Telegram Channel",
-          orders: 315,
-          revenueETB: 62100,
-          revenueSharePct: 25.2,
-          commissionETB: 6210,
-          payoutMethod: "Direct CBE Transfer",
-          roiMultiple: 10.0,
-          status: "Active",
-        },
-        {
-          id: "cr-stitch-3",
-          name: "Dawit T.",
-          handle: "@habesha_tech",
-          initials: "DT",
-          reach: "64K",
-          channelType: "YouTube / Telegram",
-          orders: 280,
-          revenueETB: 54300,
-          revenueSharePct: 22.1,
-          commissionETB: 5430,
-          payoutMethod: "Via Telebirr Pay",
-          roiMultiple: 10.0,
-          status: "Active",
-        },
-        {
-          id: "cr-stitch-4",
-          name: "Bethlehem G.",
-          handle: "@sheba_vibes",
-          initials: "BG",
-          reach: "45K",
-          channelType: "Instagram Reels",
-          orders: 225,
-          revenueETB: 44950,
-          revenueSharePct: 18.3,
-          commissionETB: 4495,
-          payoutMethod: "Direct CBE Transfer",
-          roiMultiple: 10.0,
-          status: "Active",
-        },
-      ];
-    }
-
     return list;
-  }, [campaigns, grossTotal]);
+  }, [campaigns]);
 
   const filteredCreatorLedger = useMemo(() => {
     if (!creatorSearchQuery.trim()) return creatorLedgerItems;
@@ -482,20 +391,19 @@ export function AnalyticsView({
             </div>
             <div className="space-y-1">
               <div className="text-2xl font-bold font-mono text-slate-900 dark:text-[#F1F5F1] tracking-tight">
-                {formatETB(activeMetrics.totalRevenueETB || 245850)}
+                {formatETB(activeMetrics.totalRevenueETB)}
               </div>
               <div className="flex items-center gap-1.5 text-xs">
-                <span className="inline-flex items-center font-semibold text-emerald-700 dark:text-[#83D1A5] bg-emerald-50 dark:bg-[#193629] px-1.5 py-0.5 rounded border border-emerald-200/60 dark:border-[#264D3A] font-mono text-[11px]">
-                  <TrendingUp className="w-3.5 h-3.5 mr-0.5" /> +24.5%
+                <span className="text-slate-400 dark:text-[#9BAAA1] text-[11px]">
+                  Merchant-recorded volume
                 </span>
-                <span className="text-slate-400 dark:text-[#9BAAA1] text-[11px]">vs. previous 30d</span>
               </div>
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100 dark:border-[#26372F] flex justify-between text-[11px] text-slate-500 dark:text-[#9BAAA1] font-medium">
-            <span>Merchant-recorded volume (all channels)</span>
+            <span>All channels</span>
             <span className="font-mono text-slate-800 dark:text-[#F1F5F1] font-semibold">
-              {formatETB((activeMetrics.totalRevenueETB || 245850) * 0.77)}
+              {formatETB(activeMetrics.totalRevenueETB)}
             </span>
           </div>
         </div>
@@ -513,14 +421,13 @@ export function AnalyticsView({
             </div>
             <div className="space-y-1">
               <div className="text-2xl font-bold font-heading text-slate-900 dark:text-[#F1F5F1] tracking-tight">
-                {(activeMetrics.salesCount || 1240).toLocaleString()}{" "}
+                {(activeMetrics.salesCount).toLocaleString()}{" "}
                 <span className="text-sm font-sans font-normal text-slate-500 dark:text-[#9BAAA1]">recorded sales</span>
               </div>
               <div className="flex items-center gap-1.5 text-xs">
-                <span className="inline-flex items-center font-semibold text-emerald-700 dark:text-[#83D1A5] bg-emerald-50 dark:bg-[#193629] px-1.5 py-0.5 rounded border border-emerald-200/60 dark:border-[#264D3A] font-mono text-[11px]">
-                  <TrendingUp className="w-3.5 h-3.5 mr-0.5" /> +18.2%
+                <span className="text-slate-400 dark:text-[#9BAAA1] text-[11px]">
+                  Merchant-recorded sales entries
                 </span>
-                <span className="text-slate-400 dark:text-[#9BAAA1] text-[11px]">MoM growth</span>
               </div>
             </div>
           </div>
@@ -543,20 +450,16 @@ export function AnalyticsView({
             </div>
             <div className="space-y-1">
               <div className="text-2xl font-bold font-heading text-slate-900 dark:text-[#F1F5F1] tracking-tight">
-                {totalCreators > 0 ? totalCreators : 18}{" "}
+                {totalCreators}{" "}
                 <span className="text-sm font-sans font-normal text-slate-500 dark:text-[#9BAAA1]">creators</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs">
-                <span className="inline-flex items-center font-medium text-amber-800 dark:text-[#F0B85C] bg-amber-50 dark:bg-[#252317] px-2 py-0.5 rounded border border-amber-200 dark:border-[#3A331E] text-[11px]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5" />
-                  4 pending approval
-                </span>
               </div>
             </div>
           </div>
           <div className="mt-4 pt-3 border-t border-slate-100 dark:border-[#26372F] flex justify-between text-[11px] text-slate-500 dark:text-[#9BAAA1] font-medium">
-            <span>Aggregated Reach</span>
-            <span className="font-mono text-slate-800 dark:text-[#F1F5F1] font-semibold">314,000 users</span>
+            <span>Assigned creators</span>
+            <span className="font-mono text-slate-800 dark:text-[#F1F5F1] font-semibold">
+              {totalCreators} active
+            </span>
           </div>
         </div>
 
@@ -573,13 +476,12 @@ export function AnalyticsView({
             </div>
             <div className="space-y-1">
               <div className="text-2xl font-bold font-mono text-slate-900 dark:text-[#F1F5F1] tracking-tight">
-                {activeMetrics.salesConversionRate > 0 ? `${activeMetrics.salesConversionRate}%` : "4.8%"}
+                {activeMetrics.salesConversionRate > 0 ? `${activeMetrics.salesConversionRate}%` : "0.0%"}
               </div>
               <div className="flex items-center gap-1.5 text-xs">
-                <span className="inline-flex items-center font-semibold text-emerald-700 dark:text-[#83D1A5] bg-emerald-50 dark:bg-[#193629] px-1.5 py-0.5 rounded border border-emerald-200/60 dark:border-[#264D3A] font-mono text-[11px]">
-                  <TrendingUp className="w-3.5 h-3.5 mr-0.5" /> +0.7%
+                <span className="text-slate-400 dark:text-[#9BAAA1] text-[11px]">
+                  Merchant-recorded sales ÷ estimated unique visitors
                 </span>
-                <span className="text-slate-400 dark:text-[#9BAAA1] text-[11px]">vs retail benchmark (4.1%)</span>
               </div>
             </div>
           </div>
@@ -837,7 +739,7 @@ export function AnalyticsView({
 
             {/* Channel Breakdown Cards */}
             <div className="space-y-3">
-              {/* Telegram Bot */}
+              {/* Telegram Link Clicks */}
               <div className="p-3.5 rounded-xl border border-slate-100 dark:border-[#26372F] bg-slate-50/70 dark:bg-[#101C18] flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-[#152733] text-blue-700 dark:text-[#60A5FA] flex items-center justify-center shrink-0">
@@ -845,27 +747,27 @@ export function AnalyticsView({
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900 dark:text-[#F1F5F1]">Telegram Bot &amp; Channel</span>
+                      <span className="text-xs font-bold text-slate-900 dark:text-[#F1F5F1]">Telegram Link Clicks</span>
                       <span className="text-[10px] font-bold font-mono px-1.5 py-0.2 rounded bg-blue-100 dark:bg-[#1E3A4C] text-blue-800 dark:text-[#93C5FD]">
                         {telegramPct}% SHARE
                       </span>
                     </div>
                     <div className="text-[11px] text-slate-500 dark:text-[#9BAAA1]">
-                      Telebirr &amp; CBE Birr integrated bot orders
+                      Aggregate Telegram redirect touchpoints
                     </div>
                   </div>
                 </div>
                 <div className="text-right">
                   <div className="font-mono text-xs font-bold text-slate-900 dark:text-[#F1F5F1]">
-                    {formatETB(tgRevETB)}
+                    {activeMetrics.telegramClicks}
                   </div>
                   <div className="text-[11px] text-slate-400 dark:text-[#9BAAA1] font-mono">
-                    {Math.round(stage5Sales * (telegramPct / 100))} orders
+                    taps
                   </div>
                 </div>
               </div>
 
-              {/* In-Store POS */}
+              {/* In-Store Recorded Sales */}
               <div className="p-3.5 rounded-xl border border-slate-100 dark:border-[#26372F] bg-slate-50/70 dark:bg-[#101C18] flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-[#193629] text-emerald-700 dark:text-[#83D1A5] flex items-center justify-center shrink-0">
@@ -879,16 +781,16 @@ export function AnalyticsView({
                       </span>
                     </div>
                     <div className="text-[11px] text-slate-500 dark:text-[#9BAAA1]">
-                      Bole &amp; Kazanchis physical cashier scans
+                      Merchant-recorded map touchpoints
                     </div>
                   </div>
                 </div>
                 <div className="text-right">
                   <div className="font-mono text-xs font-bold text-slate-900 dark:text-[#F1F5F1]">
-                    {formatETB(posRevETB)}
+                    {activeMetrics.mapClicks}
                   </div>
                   <div className="text-[11px] text-slate-400 dark:text-[#9BAAA1] font-mono">
-                    {Math.round(stage5Sales * (mapPct / 100))} orders
+                    taps
                   </div>
                 </div>
               </div>
@@ -901,36 +803,26 @@ export function AnalyticsView({
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900 dark:text-[#F1F5F1]">Direct Roastery Phone Orders</span>
+                      <span className="text-xs font-bold text-slate-900 dark:text-[#F1F5F1]">Direct Phone</span>
                       <span className="text-[10px] font-bold font-mono px-1.5 py-0.2 rounded bg-amber-100 dark:bg-[#2B2313] text-amber-900 dark:text-[#F0B85C]">
                         {callPct}% SHARE
                       </span>
                     </div>
                     <div className="text-[11px] text-slate-500 dark:text-[#9BAAA1]">
-                      Custom grind consultation &amp; dispatch
+                      Phone call touchpoints
                     </div>
                   </div>
                 </div>
                 <div className="text-right">
                   <div className="font-mono text-xs font-bold text-slate-900 dark:text-[#F1F5F1]">
-                    {formatETB(callRevETB)}
+                    {activeMetrics.callClicks}
                   </div>
                   <div className="text-[11px] text-slate-400 dark:text-[#9BAAA1] font-mono">
-                    {Math.round(stage5Sales * (callPct / 100))} orders
+                    taps
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-
-          <div className="mt-5 pt-3.5 border-t border-slate-100 dark:border-[#26372F] flex items-center justify-between text-xs text-slate-500 dark:text-[#9BAAA1]">
-            <span className="text-[11px]">
-              Dominant payment method: <strong className="text-slate-800 dark:text-[#F1F5F1] font-semibold">Telebirr (64.2%)</strong>
-            </span>
-            <span className="text-emerald-700 dark:text-[#83D1A5] font-medium text-[11px] flex items-center gap-1">
-              <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-[#78B99D]" />
-              <span>Real-time reconciliation</span>
-            </span>
           </div>
         </div>
       </div>
@@ -947,7 +839,7 @@ export function AnalyticsView({
               </span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-0.5">
-              Direct coupon code attribution, link tracking, and commission breakdown
+              Campaign-level attribution and link tracking
             </p>
           </div>
 
@@ -968,7 +860,7 @@ export function AnalyticsView({
                 onClick={onOpenCreateCampaignModal}
                 className="px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-[#83D1A5] bg-emerald-50 dark:bg-[#193629] border border-emerald-200/80 dark:border-[#264D3A] rounded-xl hover:bg-emerald-100 dark:hover:bg-[#204434] transition-colors cursor-pointer"
               >
-                + New Deal
+                + Add Campaign
               </button>
             )}
           </div>
@@ -980,11 +872,7 @@ export function AnalyticsView({
             <thead>
               <tr className="bg-slate-50/80 dark:bg-[#101C18] border-b border-slate-100 dark:border-[#26372F] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-[#9BAAA1]">
                 <th className="py-3 px-6">Creator &amp; Handle</th>
-                <th className="py-3 px-4">Channel Reach</th>
-                <th className="py-3 px-4 text-center">Recorded Sales</th>
-                <th className="py-3 px-4 text-right">Reported Revenue</th>
-                <th className="py-3 px-4 text-right">Commission (10%)</th>
-                <th className="py-3 px-4 text-center">ROI Multiple</th>
+                <th className="py-3 px-4 text-center">Campaigns Assigned</th>
                 <th className="py-3 px-4 text-center">Status</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -1012,43 +900,9 @@ export function AnalyticsView({
                     </div>
                   </td>
 
-                  <td className="py-3.5 px-4 whitespace-nowrap">
-                    <span className="font-mono font-medium text-slate-800 dark:text-[#F1F5F1]">
-                      {cr.reach}
-                    </span>
-                    <span className="text-[11px] text-slate-400 dark:text-[#9BAAA1] block">
-                      {cr.channelType}
-                    </span>
-                  </td>
-
                   <td className="py-3.5 px-4 text-center whitespace-nowrap">
                     <span className="font-mono font-bold text-slate-900 dark:text-[#F1F5F1] bg-slate-100 dark:bg-[#101C18] px-2 py-0.5 rounded-md border border-slate-200/60 dark:border-[#26372F]">
-                      {cr.orders}
-                    </span>
-                  </td>
-
-                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                    <div className="font-mono font-bold text-slate-900 dark:text-[#F1F5F1]">
-                      {formatETB(cr.revenueETB)}
-                    </div>
-                    <span className="text-[10px] text-emerald-600 dark:text-[#78B99D] font-medium">
-                      {cr.revenueSharePct}% of total rev
-                    </span>
-                  </td>
-
-                  <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                    <div className="font-mono font-semibold text-slate-800 dark:text-[#C0CCC4]">
-                      {formatETB(cr.commissionETB)}
-                    </div>
-                    <span className="text-[10px] text-slate-400 dark:text-[#9BAAA1]">
-                      {cr.payoutMethod}
-                    </span>
-                  </td>
-
-                  <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold font-mono bg-emerald-50 dark:bg-[#193629] text-emerald-700 dark:text-[#83D1A5] border border-emerald-200/80 dark:border-[#264D3A]">
-                      <Rocket className="w-3 h-3 text-emerald-600 dark:text-[#78B99D]" />
-                      <span>{cr.roiMultiple.toFixed(1)}x</span>
+                      {cr.campaignsCount}
                     </span>
                   </td>
 
@@ -1191,7 +1045,7 @@ export function AnalyticsView({
                   <div>
                     <div className="font-semibold text-slate-900 dark:text-[#F1F5F1]">Executive Summary (.csv)</div>
                     <div className="text-[10px] text-slate-400 dark:text-[#9BAAA1]">
-                      Aggregated campaign KPIs &amp; ROI
+                      Aggregated campaign KPIs
                     </div>
                   </div>
                 </DropdownMenuItem>

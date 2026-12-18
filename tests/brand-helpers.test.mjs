@@ -3,27 +3,8 @@ import assert from "node:assert/strict";
 import {
   calculateWeeklyVelocity,
   calculateBranchHotspots,
-  resolveSaleChannelAndBranch,
   generateSalesCurvePaths,
 } from "../src/app/(dashboard)/brand/brand-helpers.ts";
-
-test("resolveSaleChannelAndBranch maps notes to distinct operational channels", () => {
-  const r1 = resolveSaleChannelAndBranch("Customer ordered via Telegram bot link");
-  assert.equal(r1.branch, "Telegram Mini-App");
-  assert.equal(r1.channel, "telegram");
-
-  const r2 = resolveSaleChannelAndBranch("Walk-in customer at Piassa branch with coupon");
-  assert.equal(r2.branch, "Piassa Roastery POS");
-  assert.equal(r2.channel, "pos");
-
-  const r3 = resolveSaleChannelAndBranch("Direct phone delivery order from Bole");
-  assert.equal(r3.branch, "Direct Hotline Order");
-  assert.equal(r3.channel, "phone");
-
-  const r4 = resolveSaleChannelAndBranch(null);
-  assert.equal(r4.branch, "Bole Flagship POS");
-  assert.equal(r4.channel, "pos");
-});
 
 test("calculateWeeklyVelocity safely handles empty sales stream", () => {
   const buckets = calculateWeeklyVelocity([]);
@@ -66,23 +47,39 @@ test("calculateWeeklyVelocity aggregates sales into 7-day chronological buckets"
   assert.equal(buckets[2].count, 1);
 });
 
-test("calculateBranchHotspots derives percentage shares from sales notes", () => {
+test("calculateBranchHotspots derives percentage shares from sales notes only", () => {
   const sales = [
-    { amountETB: 1000, notes: "Bole Flagship store POS" },
+    { amountETB: 1000, notes: "Piassa store POS" },
     { amountETB: 3000, notes: "Telegram bot checkout" },
+    { amountETB: 500, notes: "Phone order" },
   ];
-  const eventsBreakdown = { telegram: 30, calls: 10, maps: 10, promoCopies: 5, total: 55 };
 
-  const hotspots = calculateBranchHotspots(sales, eventsBreakdown);
-  assert.ok(hotspots.length >= 2);
+  const hotspots = calculateBranchHotspots(sales);
+  assert.ok(hotspots.length >= 1);
 
-  const telegramHotspot = hotspots.find((h) => h.type === "telegram");
-  const boleHotspot = hotspots.find((h) => h.name.includes("Bole"));
+  const telegramHotspot = hotspots.find((h) => h.name === "Telegram Channel");
+  const piassaHotspot = hotspots.find((h) => h.name === "Piassa Store");
+  const phoneHotspot = hotspots.find((h) => h.name === "Phone Orders");
 
   assert.ok(telegramHotspot);
-  assert.ok(boleHotspot);
-  assert.equal(telegramHotspot.sharePercent, 75); // 3000 / 4000
-  assert.equal(boleHotspot.sharePercent, 25); // 1000 / 4000
+  assert.ok(piassaHotspot);
+  assert.ok(phoneHotspot);
+  assert.equal(telegramHotspot.sharePercent, 67); // 3000 / 4500 ≈ 67%
+  assert.equal(piassaHotspot.sharePercent, 22); // 1000 / 4500 ≈ 22%
+  assert.equal(phoneHotspot.sharePercent, 11); // 500 / 4500 ≈ 11%
+});
+
+test("calculateBranchHotspots returns empty array when no sales have identifiable branches", () => {
+  const hotspots = calculateBranchHotspots([
+    { amountETB: 1000, notes: "Walk-in customer" },
+    { amountETB: 500, notes: null },
+  ]);
+  assert.equal(hotspots.length, 0);
+});
+
+test("calculateBranchHotspots handles empty sales stream", () => {
+  const hotspots = calculateBranchHotspots([]);
+  assert.equal(hotspots.length, 0);
 });
 
 test("generateSalesCurvePaths produces valid SVG coordinates", () => {
@@ -92,7 +89,7 @@ test("generateSalesCurvePaths produces valid SVG coordinates", () => {
     { amountETB: 2000, createdAt: "2026-10-25T10:00:00Z" },
   ];
 
-  const res = generateSalesCurvePaths(sales, 540, 160);
+  const res = generateSalesCurvePaths(sales, 540);
   assert.ok(res.salesStrokePath.startsWith("M"));
   assert.ok(res.salesStrokePath.includes("C"));
   assert.ok(res.salesAreaPath.includes("Z"));

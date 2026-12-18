@@ -57,7 +57,6 @@ import {
   BranchHotspotItem,
   CreatorRosterItem,
   PeriodTrends,
-  resolveSaleChannelAndBranch,
   calculateWeeklyVelocity,
   generateSalesCurvePaths,
 } from "./brand-helpers";
@@ -378,12 +377,12 @@ export function BrandDashboardView({
   // Dynamic Top Channel Label
   const topChannelInfo = useMemo(() => {
     const list = [
-      { name: "Telegram Mini-App", count: eventsBreakdown.telegram, percent: tgPercent },
-      { name: "In-Store POS (Maps)", count: eventsBreakdown.maps, percent: mapPercent },
+      { name: "Telegram", count: eventsBreakdown.telegram, percent: tgPercent },
+      { name: "In-Store POS", count: eventsBreakdown.maps, percent: mapPercent },
       { name: "Direct Calls", count: eventsBreakdown.calls, percent: callPercent },
     ];
     list.sort((a, b) => b.count - a.count);
-    return list[0] || { name: "Telegram Mini-App", count: 0, percent: 0 };
+    return list[0] || { name: "Telegram", count: 0, percent: 0 };
   }, [eventsBreakdown, tgPercent, mapPercent, callPercent]);
 
   // Dynamic Weekly Velocity (filtered or initial)
@@ -401,13 +400,6 @@ export function BrandDashboardView({
   const salesCurveData = useMemo(() => {
     return generateSalesCurvePaths(filteredSales, 540);
   }, [filteredSales]);
-
-  // Dynamic Net ROI Multiple (Attributed Gross / Creator Payouts @ 10%)
-  const estimatedCreatorSpend = totalGrossETB * 0.1;
-  const roiMultiple = useMemo(() => {
-    if (totalGrossETB <= 0) return "0.0";
-    return (totalGrossETB / Math.max(estimatedCreatorSpend, 1)).toFixed(1);
-  }, [totalGrossETB, estimatedCreatorSpend]);
 
   // Unique creators count across portfolio
   const uniqueCreatorsCount = useMemo(() => {
@@ -1127,12 +1119,6 @@ export function BrandDashboardView({
                 {/* Dynamic Dual-Metric Summary Chips */}
                 <div className="flex items-center gap-5 my-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-[#69756F]" />
-                    <span className="text-xs text-slate-600 dark:text-[#C0CCC4] font-medium">
-                      {formatETB(estimatedCreatorSpend)} Est. Payouts (10%)
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-[#78B99D]" />
                     <span className="text-xs font-semibold text-emerald-700 dark:text-[#78B99D]">
                       {formatETB(totalGrossETB)} Reported Revenue
@@ -1163,18 +1149,6 @@ export function BrandDashboardView({
                         <stop
                           offset="100%"
                           stopColor="#059669"
-                          stopOpacity="0.0"
-                        />
-                      </linearGradient>
-                      <linearGradient id="spendGrad" x1="0" x2="0" y1="0" y2="1">
-                        <stop
-                          offset="0%"
-                          stopColor="#94A3B8"
-                          stopOpacity="0.15"
-                        />
-                        <stop
-                          offset="100%"
-                          stopColor="#94A3B8"
                           stopOpacity="0.0"
                         />
                       </linearGradient>
@@ -1212,20 +1186,6 @@ export function BrandDashboardView({
                       className="dark:stroke-[#26372F]"
                     />
 
-                    {/* Baseline Ad Spend / Payouts Curve */}
-                    <path
-                      d={salesCurveData.spendAreaPath}
-                      fill="url(#spendGrad)"
-                    />
-                    <path
-                      d={salesCurveData.spendStrokePath}
-                      fill="none"
-                      stroke="#94A3B8"
-                      strokeDasharray="3 3"
-                      strokeWidth="2"
-                      className="dark:stroke-[#53605A]"
-                    />
-
                     {/* Dynamic High Attributed Sales Curve */}
                     <path
                       d={salesCurveData.salesAreaPath}
@@ -1258,10 +1218,6 @@ export function BrandDashboardView({
                     />
                   </svg>
 
-                  {/* Floating Milestone Tag */}
-                  <div className="absolute right-2 top-0 bg-[#102F2B] dark:bg-[#0B1512] text-white dark:text-[#83D1A5] px-2.5 py-1 rounded-lg text-[11px] font-semibold font-headline shadow-md border border-emerald-500/30 dark:border-[#264D3A]">
-                    {roiMultiple}x Net ROI
-                  </div>
                 </div>
 
                 {/* Bottom Metric Granularity */}
@@ -1280,14 +1236,6 @@ export function BrandDashboardView({
                     </span>
                     <span className="text-sm font-bold font-headline text-slate-900 dark:text-[#F1F5F1]">
                       {totalRecordedSalesCount} Recorded
-                    </span>
-                  </div>
-                  <div className="p-2 rounded-xl bg-[#F7F8F5] dark:bg-[#101C18] border border-slate-200/50 dark:border-[#26372F]">
-                    <span className="text-[11px] uppercase font-bold text-slate-500 dark:text-[#9BAAA1] block">
-                      Net Multiple
-                    </span>
-                    <span className="text-sm font-bold font-headline text-emerald-600 dark:text-[#78B99D]">
-                      {roiMultiple}x ROI
                     </span>
                   </div>
                 </div>
@@ -1720,12 +1668,6 @@ export function BrandDashboardView({
                             minute: "2-digit",
                           });
 
-                          // Resolve dynamic branch and channel from notes & context
-                          const { branch, channel } = resolveSaleChannelAndBranch(
-                            sale.notes,
-                            sale.campaign.name
-                          );
-
                           return (
                             <tr
                               key={sale.id}
@@ -1759,14 +1701,7 @@ export function BrandDashboardView({
                               </td>
                               <td className="py-3 px-3 whitespace-nowrap align-top">
                                 <span className="inline-flex items-center gap-1.5 font-medium text-slate-800 dark:text-[#C0CCC4] text-xs leading-tight">
-                                  {channel === "telegram" ? (
-                                    <Send className="w-3.5 h-3.5 text-[#229ED9] shrink-0" />
-                                  ) : channel === "phone" ? (
-                                    <Phone className="w-3.5 h-3.5 text-amber-500 dark:text-[#F0B85C] shrink-0" />
-                                  ) : (
-                                    <Store className="w-3.5 h-3.5 text-emerald-600 dark:text-[#78B99D] shrink-0" />
-                                  )}
-                                  {branch}
+                                  {sale.campaign.promoCode}
                                 </span>
                               </td>
                               <td className="py-3 px-3 whitespace-nowrap align-top">
