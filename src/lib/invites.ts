@@ -1,7 +1,12 @@
 import crypto from "crypto";
 import { getAuthSecret } from "@/lib/config";
 
-const INVITE_SECRET = (() => {
+/**
+ * Resolves the invite signing secret.
+ * Priority: INVITE_SECRET > AUTH_SECRET > dev fallback (non-production only).
+ * Throws in production if no secret is available.
+ */
+export function resolveInviteSecret(): string {
   const secret = process.env.INVITE_SECRET || getAuthSecret();
   if (!secret) {
     if (process.env.NODE_ENV === "production") {
@@ -10,7 +15,9 @@ const INVITE_SECRET = (() => {
     return "ethiolink-dev-invite-secret-not-for-production-use";
   }
   return secret;
-})();
+}
+
+const INVITE_SECRET = resolveInviteSecret();
 
 export interface InvitePayload {
   campaignId: string;

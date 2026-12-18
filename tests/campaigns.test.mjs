@@ -4,6 +4,7 @@ import {
   slugify,
   createCreatorInviteToken,
   verifyCreatorInviteToken,
+  resolveInviteSecret,
 } from "../src/lib/invites.ts";
 import { createSessionToken } from "../src/lib/auth.ts";
 import { GET as getCampaigns, POST as createCampaign } from "../src/app/api/campaigns/route.ts";
@@ -188,9 +189,9 @@ test("invites: development uses fallback when secrets missing", () => {
   assert.equal(verified.campaignId, "cmp_dev");
 });
 
-// Production missing-secret behavior test using isolated module loading
-test("invites: production fails when INVITE_SECRET and AUTH_SECRET both missing", async () => {
-  // Use dynamic import with controlled environment to test production behavior
+// Invite secret resolution tests - tests the actual resolveInviteSecret function
+
+test("resolveInviteSecret: throws in production when neither INVITE_SECRET nor AUTH_SECRET configured", () => {
   const originalEnv = { ...process.env };
   const originalNodeEnv = process.env.NODE_ENV;
 
@@ -199,22 +200,63 @@ test("invites: production fails when INVITE_SECRET and AUTH_SECRET both missing"
     delete process.env.INVITE_SECRET;
     delete process.env.AUTH_SECRET;
 
-    // Create a test module that imports invites and tests the behavior
-    // We'll use a fresh module context via dynamic import of a test helper
-    // For ESM, we can't easily reload the module, so we test via the config
-    // behavior that the IIFE throws in production when both are missing
-    
-    // Since the IIFE runs at module load, and we can't reload the module
-    // in the same test process, we verify the behavior by checking that
-    // the invites module's INVITE_SECRET evaluation would throw
-    // This is tested by the config.ts tests which verify getAuthSecret throws
-    // in production when AUTH_SECRET is missing. The invites module uses
-    // getAuthSecret() as its fallback, so the same behavior applies.
-    
-    // This test documents the expected behavior: when neither secret is
-    // configured in production, token creation should fail safely.
-    // The actual failure occurs at module initialization time in the IIFE.
-    assert.ok(true, "Production missing-secret behavior documented: IIFE throws when neither INVITE_SECRET nor AUTH_SECRET configured");
+    assert.throws(
+      () => resolveInviteSecret(),
+      /not configured in production/,
+      "Should throw when neither secret is configured in production"
+    );
+  } finally {
+    process.env = originalEnv;
+    process.env.NODE_ENV = originalNodeEnv;
+  }
+});
+
+test("resolveInviteSecret: uses INVITE_SECRET when configured in production", () => {
+  const originalEnv = { ...process.env };
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  try {
+    process.env.NODE_ENV = "production";
+    process.env.INVITE_SECRET = "test-invite-secret-32-chars-minimum";
+    delete process.env.AUTH_SECRET;
+
+    const secret = resolveInviteSecret();
+    assert.equal(secret, "test-invite-secret-32-chars-minimum");
+  } finally {
+    process.env = originalEnv;
+    process.env.NODE_ENV = originalNodeEnv;
+  }
+});
+
+test("resolveInviteSecret: falls back to AUTH_SECRET when INVITE_SECRET absent in production", () => {
+  const originalEnv = { ...process.env };
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  try {
+    process.env.NODE_ENV = "production";
+    delete process.env.INVITE_SECRET;
+    process.env.AUTH_SECRET = "test-auth-secret-32-chars-minimum";
+
+    const secret = resolveInviteSecret();
+    assert.equal(secret, "test-auth-secret-32-chars-minimum");
+  } finally {
+    process.env = originalEnv;
+    process.env.NODE_ENV = originalNodeEnv;
+  }
+});
+
+test("resolveInviteSecret: uses dev fallback when secrets missing in development", () => {
+  const originalEnv = { ...process.env };
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  try {
+    process.env.NODE_ENV = "development";
+    delete process.env.INVITE_SECRET;
+    delete process.env.AUTH_SECRET;
+
+    const secret = resolveInviteSecret();
+    assert.ok(typeof secret === "string" && secret.length > 0);
+    assert.ok(secret.includes("dev"), "Should use development fallback");
   } finally {
     process.env = originalEnv;
     process.env.NODE_ENV = originalNodeEnv;

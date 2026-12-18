@@ -485,3 +485,257 @@ test("verifySessionSignature fails closed when AUTH_SECRET missing in production
     process.env.NODE_ENV = originalNodeEnv;
   }
 });
+
+// Middleware role-boundary integration tests - tests the actual middleware function
+// These test the full middleware behavior including redirects and role restrictions
+
+test("middleware: missing session redirects to login", async () => {
+  const { middleware } = await import("../src/middleware.ts");
+  const req = new NextRequest("http://localhost:3000/brand");
+  const res = await middleware(req);
+  assert.equal(res.status, 307); // redirect
+  assert.ok(res.headers.get("location")?.includes("/login"));
+});
+
+test("middleware: invalid session redirects to login", async () => {
+  const { middleware } = await import("../src/middleware.ts");
+  const req = new NextRequest("http://localhost:3000/brand", {
+    headers: { Cookie: "ethiolink_session=invalid.token.here" },
+  });
+  const res = await middleware(req);
+  assert.equal(res.status, 307);
+  assert.ok(res.headers.get("location")?.includes("/login"));
+});
+
+test("middleware: valid session allows access to permitted route", async () => {
+  const { middleware } = await import("../src/middleware.ts");
+  const { createSessionToken } = await import("../src/lib/auth.ts");
+
+  const token = createSessionToken({
+    userId: "usr_owner",
+    name: "Owner",
+    phone: "0911223344",
+    role: "OWNER",
+    brandId: "brd_1",
+  });
+
+  const req = new NextRequest("http://localhost:3000/brand", {
+    headers: { Cookie: `ethiolink_session=${token}` },
+  });
+  const res = await middleware(req);
+  assert.equal(res.status, 200); // NextResponse.next()
+});
+
+test("middleware: STAFF restricted to /brand/sales", async () => {
+  const { middleware } = await import("../src/middleware.ts");
+  const { createSessionToken } = await import("../src/lib/auth.ts");
+
+  const token = createSessionToken({
+    userId: "usr_staff",
+    name: "Staff",
+    phone: "0922334455",
+    role: "STAFF",
+    brandId: "brd_1",
+  });
+
+  // STAFF accessing /brand (not /brand/sales) should redirect to /brand/sales
+  const req1 = new NextRequest("http://localhost:3000/brand", {
+    headers: { Cookie: `ethiolink_session=${token}` },
+  });
+  const res1 = await middleware(req1);
+  assert.equal(res1.status, 307);
+  assert.ok(res1.headers.get("location")?.includes("/brand/sales"));
+
+  // STAFF accessing /brand/sales should be allowed
+  const req2 = new NextRequest("http://localhost:3000/brand/sales", {
+    headers: { Cookie: `ethiolink_session=${token}` },
+  });
+  const res2 = await middleware(req2);
+  assert.equal(res2.status, 200);
+
+  // STAFF accessing /admin should redirect to /brand/sales
+  const req3 = new NextRequest("http://localhost:3000/admin", {
+    headers: { Cookie: `ethiolink_session=${token}` },
+  });
+  const res3 = await middleware(req3);
+  assert.equal(res3.status, 307);
+  assert.ok(res3.headers.get("location")?.includes("/brand/sales"));
+});
+
+test("middleware: CREATOR restricted to /creator", async () => {
+  const { middleware } = await import("../src/middleware.ts");
+  const { createSessionToken } = await import("../src/lib/auth.ts");
+
+  const token = createSessionToken({
+    userId: "usr_creator",
+    name: "Creator",
+    phone: "0933445566",
+    role: "CREATOR",
+    brandId: null,
+  });
+
+  // CREATOR accessing /creator should be allowed
+  const req1 = new NextRequest("http://localhost:3000/creator", {
+    headers: { Cookie: `ethiolink_session=${token}` },
+  });
+  const res1 = await middleware(req1);
+  assert.equal(res1.status, 200);
+
+  // CREATOR accessing /brand should redirect to /creator
+  const req2 = new NextRequest("http://localhost:3000/brand", {
+    headers: { Cookie: `ethiolink_session=${token}` },
+  });
+  const res2 = await middleware(req2);
+  assert.equal(res2.status, 307);
+  assert.ok(res2.headers.get("location")?.includes("/creator"));
+});
+
+test("middleware: OWNER cannot access /creator", async () => {
+  const { middleware } = await import("../src/middleware.ts");
+  const { createSessionToken } = await import("../src/lib/auth.ts");
+
+  const token = createSessionToken({
+    userId: "usr_owner",
+    name: "Owner",
+    phone: "0911223344",
+    role: "OWNER",
+    brandId: "brd_1",
+  });
+
+  const req = new NextRequest("http://localhost:3000/creator", {
+    headers: { Cookie: `ethiolink_session=${token}` },
+  });
+  const res = await middleware(req);
+  assert.equal(res.status, 307);
+  assert.ok(res.headers.get("location")?.includes("/brand"));
+});
+
+test("middleware: Non-ADMIN cannot access /admin", async () => {
+  const { middleware } = await import("../src/middleware.ts");
+  const { createSessionToken } = await import("../src/lib/auth.ts");
+
+  // OWNER and STAFF are redirected to /brand when accessing /admin
+  const ownerStaffRoles = [
+    { role: "OWNER", brandId: "brd_1", expectedRedirect: "/brand" },
+    { role: "STAFF", brandId: "brd_1", expectedRedirect: "/brand/sales" },
+  ];
+
+  for (const { role, brandId, expectedRedirect } of ownerStaffRoles) {
+    const token = createSessionToken({
+      userId: `usr_${role.toLowerCase()}`,
+      name: role,
+      phone: "0911223344",
+      role,
+      brandId,
+    });
+
+    const req = new NextRequest("http://localhost:3000/admin", {
+      headers: { Cookie: `ethiolink_session=${token}` },
+    });
+    const res = await middleware(req);
+    assert.equal(res.status, 307, `${role} should not access /admin`);
+    assert.ok(res.headers.get("location")?.includes(expectedRedirect), `${role} redirected to ${expectedRedirect}`);
+  }
+
+  // CREATOR is redirected to /creator (due to creator restriction checking before admin guard)
+  const creatorToken = createSessionToken({
+    userId: "usr_creator",
+    name: "Creator",
+    phone: "0933445566",
+    role: "CREATOR",
+    brandId: null,
+  });
+
+  const creatorReq = new NextRequest("http://localhost:3000/admin", {
+    headers: { Cookie: `ethiolink_session=${creatorToken}` },
+  });
+  const creatorRes = await middleware(creatorReq);
+  assert.equal(creatorRes.status, 307, "CREATOR should not access /admin");
+  assert.ok(creatorRes.headers.get("location")?.includes("/creator"), "CREATOR redirected to /creator");
+});
+
+test("middleware: ADMIN retains access to /admin", async () => {
+  const { middleware } = await import("../src/middleware.ts");
+  const { createSessionToken } = await import("../src/lib/auth.ts");
+
+  const token = createSessionToken({
+    userId: "usr_admin",
+    name: "Admin",
+    phone: "0944556677",
+    role: "ADMIN",
+    brandId: null,
+  });
+
+  const req = new NextRequest("http://localhost:3000/admin", {
+    headers: { Cookie: `ethiolink_session=${token}` },
+  });
+  const res = await middleware(req);
+  assert.equal(res.status, 200);
+});
+
+test("middleware: Valid users retain access to their permitted routes", async () => {
+  const { middleware } = await import("../src/middleware.ts");
+  const { createSessionToken } = await import("../src/lib/auth.ts");
+
+  // OWNER can access /brand and /brand/sales
+  const ownerToken = createSessionToken({
+    userId: "usr_owner",
+    name: "Owner",
+    phone: "0911223344",
+    role: "OWNER",
+    brandId: "brd_1",
+  });
+
+  for (const path of ["/brand", "/brand/sales", "/brand/analytics", "/brand/creators"]) {
+    const req = new NextRequest(`http://localhost:3000${path}`, {
+      headers: { Cookie: `ethiolink_session=${ownerToken}` },
+    });
+    const res = await middleware(req);
+    assert.equal(res.status, 200, `OWNER should access ${path}`);
+  }
+
+  // STAFF can only access /brand/sales
+  const staffToken = createSessionToken({
+    userId: "usr_staff",
+    name: "Staff",
+    phone: "0922334455",
+    role: "STAFF",
+    brandId: "brd_1",
+  });
+
+  const staffReq = new NextRequest("http://localhost:3000/brand/sales", {
+    headers: { Cookie: `ethiolink_session=${staffToken}` },
+  });
+  const staffRes = await middleware(staffReq);
+  assert.equal(staffRes.status, 200);
+
+  // CREATOR can access /creator
+  const creatorToken = createSessionToken({
+    userId: "usr_creator",
+    name: "Creator",
+    phone: "0933445566",
+    role: "CREATOR",
+    brandId: null,
+  });
+
+  const creatorReq = new NextRequest("http://localhost:3000/creator", {
+    headers: { Cookie: `ethiolink_session=${creatorToken}` },
+  });
+  const creatorRes = await middleware(creatorReq);
+  assert.equal(creatorRes.status, 200);
+
+  // ADMIN can access /admin
+  const adminToken = createSessionToken({
+    userId: "usr_admin",
+    name: "Admin",
+    phone: "0944556677",
+    role: "ADMIN",
+    brandId: null,
+  });
+
+  const adminReq = new NextRequest("http://localhost:3000/admin", {
+    headers: { Cookie: `ethiolink_session=${adminToken}` },
+  });
+  const adminRes = await middleware(adminReq);
+  assert.equal(adminRes.status, 200);
+});
