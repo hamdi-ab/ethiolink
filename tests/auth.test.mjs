@@ -7,6 +7,7 @@ import {
   verifySessionToken,
   isAuthorizedRole,
 } from "../src/lib/auth.ts";
+import { verifySessionSignature } from "../src/middleware.ts";
 import { POST as registerHandler } from "../src/app/api/auth/register/route.ts";
 import { POST as loginHandler } from "../src/app/api/auth/login/route.ts";
 import { POST as logoutHandler } from "../src/app/api/auth/logout/route.ts";
@@ -357,5 +358,130 @@ test("login route console.warn messages use redacted format", async () => {
       !line.includes("phone") && !line.includes("password"),
       `Log line must not reference sensitive variables: ${line.trim()}`
     );
+  }
+});
+
+// Middleware verification boundary tests - tests the actual verifySessionSignature used by middleware
+test("verifySessionSignature accepts valid signed sessions", async () => {
+  const payload = {
+    userId: "usr_123",
+    name: "Test User",
+    phone: "0911223344",
+    role: "OWNER",
+    brandId: "brd_1",
+  };
+
+  const token = createSessionToken(payload);
+  const verified = await verifySessionSignature(token);
+
+  assert.ok(verified, "Valid token should be accepted");
+  assert.equal(verified.userId, payload.userId);
+  assert.equal(verified.role, payload.role);
+});
+
+test("verifySessionSignature rejects forged unsigned cookies", async () => {
+  // Token without signature (only 2 parts)
+  const unsignedToken = "header.payload";
+  const result = await verifySessionSignature(unsignedToken);
+  assert.equal(result, null, "Unsigned token must be rejected");
+
+  // Token with empty signature
+  const emptySigToken = "header.payload.";
+  const result2 = await verifySessionSignature(emptySigToken);
+  assert.equal(result2, null, "Empty signature must be rejected");
+});
+
+test("verifySessionSignature rejects tampered payloads", async () => {
+  const payload = {
+    userId: "usr_123",
+    name: "Test User",
+    phone: "0911223344",
+    role: "STAFF",
+    brandId: "brd_1",
+  };
+
+  const token = createSessionToken(payload);
+  const parts = token.split(".");
+
+  // Tamper payload - change role
+  const tamperedBody = Buffer.from(
+    JSON.stringify({ ...payload, role: "OWNER" })
+  ).toString("base64url");
+  const tamperedToken = `${parts[0]}.${tamperedBody}.${parts[2]}`;
+  const result = await verifySessionSignature(tamperedToken);
+  assert.equal(result, null, "Role tampering must be rejected");
+
+  // Tamper payload - change userId
+  const tamperedUserId = Buffer.from(
+    JSON.stringify({ ...payload, userId: "usr_999" })
+  ).toString("base64url");
+  const tamperedToken2 = `${parts[0]}.${tamperedUserId}.${parts[2]}`;
+  const result2 = await verifySessionSignature(tamperedToken2);
+  assert.equal(result2, null, "UserId tampering must be rejected");
+});
+
+test("verifySessionSignature rejects invalid signatures", async () => {
+  const payload = {
+    userId: "usr_123",
+    name: "Test User",
+    phone: "0911223344",
+    role: "OWNER",
+    brandId: "brd_1",
+  };
+
+  const token = createSessionToken(payload);
+  const parts = token.split(".");
+
+  // Completely invalid signature
+  const result1 = await verifySessionSignature(`${parts[0]}.${parts[1]}.invalidsig`);
+  assert.equal(result1, null, "Invalid signature must be rejected");
+
+  // Signature from different secret (simulated by truncating)
+  const result2 = await verifySessionSignature(`${parts[0]}.${parts[1]}.${parts[2].slice(0, -5)}xxxx`);
+  assert.equal(result2, null, "Signature from different secret must be rejected");
+});
+
+test("verifySessionSignature rejects expired sessions", async () => {
+  const payload = {
+    userId: "usr_123",
+    name: "Test User",
+    phone: "0911223344",
+    role: "OWNER",
+    brandId: "brd_1",
+  };
+
+  // Expired 1 hour ago
+  const expiredToken = createSessionToken(payload, -3600000);
+  const result1 = await verifySessionSignature(expiredToken);
+  assert.equal(result1, null, "Expired token must be rejected");
+
+  // Expired 1 second ago
+  const justExpired = createSessionToken(payload, -1000);
+  const result2 = await verifySessionSignature(justExpired);
+  assert.equal(result2, null, "Just-expired token must be rejected");
+});
+
+test("verifySessionSignature fails closed when AUTH_SECRET missing in production", async () => {
+  const originalEnv = { ...process.env };
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  try {
+    process.env.NODE_ENV = "production";
+    delete process.env.AUTH_SECRET;
+
+    const payload = {
+      userId: "usr_123",
+      name: "Test User",
+      phone: "0911223344",
+      role: "OWNER",
+      brandId: "brd_1",
+    };
+
+    const token = createSessionToken(payload);
+    const result = await verifySessionSignature(token);
+    assert.equal(result, null, "Must fail closed when AUTH_SECRET missing in production");
+  } finally {
+    process.env = originalEnv;
+    process.env.NODE_ENV = originalNodeEnv;
   }
 });

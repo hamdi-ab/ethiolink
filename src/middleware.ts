@@ -9,7 +9,12 @@ interface SimpleSession {
 
 const SESSION_COOKIE_NAME = "ethiolink_session";
 
-async function verifySessionSignature(token: string): Promise<SimpleSession | null> {
+/**
+ * Verifies a session token's HMAC signature and validates the payload.
+ * This is the core verification boundary used by middleware.
+ * Exported for testing the actual middleware verification logic.
+ */
+export async function verifySessionSignature(token: string): Promise<SimpleSession | null> {
   try {
     const parts = token.split(".");
     if (parts.length !== 3) return null;

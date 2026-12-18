@@ -136,6 +136,8 @@ test("copy-helper: fallback textarea is cleaned up even when fallback throws", a
   };
 
   let textareaRemoved = false;
+  let execCommandCalled = false;
+  let appendChildCalled = false;
   const mockTextarea = {
     value: "",
     style: {},
@@ -147,16 +149,30 @@ test("copy-helper: fallback textarea is cleaned up even when fallback throws", a
     },
   };
 
-  const mockDocument = createMockDocument(true, () => {
+  const mockDocument = createMockDocument(true);
+  mockDocument.createElement = (tagName) => {
+    if (tagName === "textarea") {
+      return mockTextarea;
+    }
+    return {};
+  };
+  const originalAppendChild = mockDocument.body.appendChild;
+  mockDocument.body.appendChild = (node) => {
+    appendChildCalled = true;
+    return originalAppendChild(node);
+  };
+  mockDocument.execCommand = () => {
+    execCommandCalled = true;
     throw new Error("execCommand failed");
-  });
-  mockDocument.createElement = () => mockTextarea;
+  };
 
   const mockNavigator = createMockNavigator(mockClipboard);
 
   await copyToClipboardWithTelemetry("test-code", () => {}, { navigator: mockNavigator, document: mockDocument });
 
-  assert.equal(textareaRemoved, true, "Should clean up textarea even when fallback throws");
+  assert.equal(appendChildCalled, true, "Should append textarea to body");
+  assert.equal(execCommandCalled, true, "Should call execCommand");
+  assert.equal(textareaRemoved, true, "Should clean up textarea even when execCommand throws");
 });
 
 test("copy-helper: no duplicate onSuccess calls when both methods attempted", async () => {

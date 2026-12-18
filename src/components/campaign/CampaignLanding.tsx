@@ -317,12 +317,12 @@ export function CampaignLanding({ campaign }: { campaign: CampaignData }) {
           <button
             type="button"
             onClick={handleCopyCode}
-            className="w-full h-12 active:scale-[0.98] transition-all duration-150 rounded-xl text-white font-headline font-bold text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer
+            className={`w-full h-12 active:scale-[0.98] transition-all duration-150 rounded-xl text-white font-headline font-bold text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer
               ${copied
-                ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20'
+                ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20"
                 : copyFailed
-                ? 'bg-red-600 hover:bg-red-700 shadow-red-600/20'
-                : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20'}"
+                ? "bg-red-600 hover:bg-red-700 shadow-red-600/20"
+                : "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20"}`}
           >
             {copied ? (
               <>
