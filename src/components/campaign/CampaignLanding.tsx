@@ -85,9 +85,12 @@ export function sendTelemetry(slug: string, eventType: string) {
   }
 }
 
+import { copyToClipboardWithTelemetry } from "@/lib/copy-helper";
+
 export function CampaignLanding({ campaign }: { campaign: CampaignData }) {
   const [lang, setLang] = useState<Language>("am"); // Default to Amharic for Ethiopian market
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   const t = translations[lang];
 
@@ -96,28 +99,16 @@ export function CampaignLanding({ campaign }: { campaign: CampaignData }) {
   }, [campaign.slug]);
 
   const handleCopyCode = async () => {
-    try {
-      if (typeof navigator !== "undefined" && navigator.clipboard) {
-        await navigator.clipboard.writeText(campaign.promoCode);
-      } else {
-        // Fallback for older browsers / non-secure contexts
-        const textarea = document.createElement("textarea");
-        textarea.value = campaign.promoCode;
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-      }
-      // Only emit telemetry after successful copy
+    const success = await copyToClipboardWithTelemetry(campaign.promoCode, () => {
       sendTelemetry(campaign.slug, "COPY_CODE");
+    });
+
+    if (success) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // Copy failed — do not emit telemetry
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+    } else {
+      setCopyFailed(true);
+      setTimeout(() => setCopyFailed(false), 2500);
     }
   };
 
@@ -326,12 +317,22 @@ export function CampaignLanding({ campaign }: { campaign: CampaignData }) {
           <button
             type="button"
             onClick={handleCopyCode}
-            className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] transition-all duration-150 rounded-xl text-white font-headline font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 cursor-pointer"
+            className="w-full h-12 active:scale-[0.98] transition-all duration-150 rounded-xl text-white font-headline font-bold text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer
+              ${copied
+                ? 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20'
+                : copyFailed
+                ? 'bg-red-600 hover:bg-red-700 shadow-red-600/20'
+                : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20'}"
           >
             {copied ? (
               <>
                 <Check className="w-5 h-5 stroke-[3]" />
                 <span>{t.copied}</span>
+              </>
+            ) : copyFailed ? (
+              <>
+                <AlertCircle className="w-5 h-5" />
+                <span>{t.copyFailed || "Copy failed"}</span>
               </>
             ) : (
               <>

@@ -5,6 +5,7 @@ export interface Translations {
   promoCodeLabel: string;
   copyCode: string;
   copied: string;
+  copyFailed: string;
   telegramBtn: string;
   callBtn: string;
   mapBtn: string;
@@ -50,6 +51,7 @@ export const translations: Record<Language, Translations> = {
     promoCodeLabel: "PROMO CODE",
     copyCode: "Copy Code",
     copied: "Code Copied!",
+    copyFailed: "Copy failed - try again",
     telegramBtn: "Chat on Telegram",
     callBtn: "Call Store Directly",
     mapBtn: "Find Store on Maps",
@@ -97,6 +99,7 @@ export const translations: Record<Language, Translations> = {
     promoCodeLabel: "የማስተዋወቂያ ኮድ",
     copyCode: "ኮድ ቅዳ",
     copied: "ኮዱ ተቀድቷል!",
+    copyFailed: "ቅዱር አልተሳካም — ድጋሚ ይሞክሩ",
     telegramBtn: "በቴሌግራም ያናግሩ",
     callBtn: "በስልክ በቀጥታ ይደውሉ",
     mapBtn: "አድራሻ በካርታ ይመልከቱ",

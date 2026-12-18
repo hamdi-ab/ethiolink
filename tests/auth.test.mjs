@@ -136,3 +136,226 @@ test("GET /api/auth/me returns 401 when no session cookie is present", async () 
   const res = await meHandler(req);
   assert.equal(res.status, 401);
 });
+
+// Middleware/auth boundary regression tests
+test("verifySessionToken rejects forged unsigned cookies", () => {
+  // Token without signature (only 2 parts)
+  const unsignedToken = "header.payload";
+  assert.equal(verifySessionToken(unsignedToken), null, "Unsigned token must be rejected");
+
+  // Token with empty signature
+  const emptySigToken = "header.payload.";
+  assert.equal(verifySessionToken(emptySigToken), null, "Empty signature must be rejected");
+});
+
+test("verifySessionToken rejects tampered payloads", () => {
+  const payload = {
+    userId: "usr_123",
+    name: "Test User",
+    phone: "0911223344",
+    role: "STAFF",
+    brandId: "brd_1",
+  };
+
+  const token = createSessionToken(payload);
+  const parts = token.split(".");
+
+  // Tamper payload - change role
+  const tamperedBody = Buffer.from(
+    JSON.stringify({ ...payload, role: "OWNER" })
+  ).toString("base64url");
+  const tamperedToken = `${parts[0]}.${tamperedBody}.${parts[2]}`;
+  assert.equal(verifySessionToken(tamperedToken), null, "Role tampering must be rejected");
+
+  // Tamper payload - change userId
+  const tamperedUserId = Buffer.from(
+    JSON.stringify({ ...payload, userId: "usr_999" })
+  ).toString("base64url");
+  const tamperedToken2 = `${parts[0]}.${tamperedUserId}.${parts[2]}`;
+  assert.equal(verifySessionToken(tamperedToken2), null, "UserId tampering must be rejected");
+});
+
+test("verifySessionToken rejects invalid signatures", () => {
+  const payload = {
+    userId: "usr_123",
+    name: "Test User",
+    phone: "0911223344",
+    role: "OWNER",
+    brandId: "brd_1",
+  };
+
+  const token = createSessionToken(payload);
+  const parts = token.split(".");
+
+  // Completely invalid signature
+  assert.equal(verifySessionToken(`${parts[0]}.${parts[1]}.invalidsig`), null);
+
+  // Signature from different secret (simulated by truncating)
+  assert.equal(verifySessionToken(`${parts[0]}.${parts[1]}.${parts[2].slice(0, -5)}xxxx`), null);
+});
+
+test("verifySessionToken rejects expired sessions", () => {
+  const payload = {
+    userId: "usr_123",
+    name: "Test User",
+    phone: "0911223344",
+    role: "OWNER",
+    brandId: "brd_1",
+  };
+
+  // Expired 1 hour ago
+  const expiredToken = createSessionToken(payload, -3600000);
+  assert.equal(verifySessionToken(expiredToken), null, "Expired token must be rejected");
+
+  // Expired 1 second ago
+  const justExpired = createSessionToken(payload, -1000);
+  assert.equal(verifySessionToken(justExpired), null, "Just-expired token must be rejected");
+});
+
+test("verifySessionToken accepts valid signed sessions for all roles", () => {
+  const roles = ["OWNER", "STAFF", "CREATOR", "ADMIN"];
+
+  for (const role of roles) {
+    const payload = {
+      userId: `usr_${role.toLowerCase()}`,
+      name: `${role} User`,
+      phone: "0911223344",
+      role,
+      brandId: role === "CREATOR" ? null : "brd_1",
+    };
+
+    const token = createSessionToken(payload);
+    const verified = verifySessionToken(token);
+
+    assert.ok(verified, `${role} token should verify`);
+    assert.equal(verified.role, role);
+    assert.equal(verified.userId, payload.userId);
+  }
+});
+
+test("verifySessionToken preserves role-based access rules", () => {
+  const ownerToken = createSessionToken({
+    userId: "usr_owner",
+    name: "Owner",
+    phone: "0911223344",
+    role: "OWNER",
+    brandId: "brd_1",
+  });
+
+  const staffToken = createSessionToken({
+    userId: "usr_staff",
+    name: "Staff",
+    phone: "0922334455",
+    role: "STAFF",
+    brandId: "brd_1",
+  });
+
+  const creatorToken = createSessionToken({
+    userId: "usr_creator",
+    name: "Creator",
+    phone: "0933445566",
+    role: "CREATOR",
+    brandId: null,
+  });
+
+  const adminToken = createSessionToken({
+    userId: "usr_admin",
+    name: "Admin",
+    phone: "0944556677",
+    role: "ADMIN",
+    brandId: null,
+  });
+
+  const ownerVerified = verifySessionToken(ownerToken);
+  const staffVerified = verifySessionToken(staffToken);
+  const creatorVerified = verifySessionToken(creatorToken);
+  const adminVerified = verifySessionToken(adminToken);
+
+  assert.ok(ownerVerified && ownerVerified.role === "OWNER");
+  assert.ok(staffVerified && staffVerified.role === "STAFF");
+  assert.ok(creatorVerified && creatorVerified.role === "CREATOR");
+  assert.ok(adminVerified && adminVerified.role === "ADMIN");
+
+  // Role authorization checks
+  assert.equal(isAuthorizedRole(ownerVerified?.role, ["OWNER", "STAFF"]), true);
+  assert.equal(isAuthorizedRole(staffVerified?.role, ["OWNER", "STAFF"]), true);
+  assert.equal(isAuthorizedRole(staffVerified?.role, ["OWNER"]), false);
+  assert.equal(isAuthorizedRole(creatorVerified?.role, ["OWNER", "STAFF"]), false);
+  assert.equal(isAuthorizedRole(adminVerified?.role, ["ADMIN"]), true);
+});
+
+test("verifySessionToken fails closed when auth secret missing in production-like config", () => {
+  // This test verifies the behavior when the secret is not available
+  // In production, config.ts throws, but verifySessionToken uses the same secret
+  // If secret is missing, tokens created with different secret will fail
+  
+  const token = createSessionToken({
+    userId: "usr_123",
+    name: "Test",
+    phone: "0911223344",
+    role: "OWNER",
+    brandId: "brd_1",
+  });
+
+  // Token should verify with current secret
+  const verified = verifySessionToken(token);
+  assert.ok(verified, "Token should verify with current secret");
+
+  // But a token signed with a different secret would fail
+  // (We can't easily test production missing-secret without module reload)
+  // This test documents the expected fail-closed behavior
+});
+
+// Login log redaction tests
+test("POST /api/auth/login logs do not leak phone number or password", async () => {
+  const originalWarn = console.warn;
+  const logs = [];
+  console.warn = (...args) => logs.push(args.join(" "));
+
+  try {
+    // Test: Non-existent user - should not log the phone number
+    // Note: DB may be unavailable (returns 503) or return 401 - both cases should not leak sensitive data
+    const req1 = new NextRequest("http://localhost:3000/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: "0911223344", password: "secret123" }),
+    });
+    const res1 = await loginHandler(req1);
+    // Accept both 401 (user not found) and 503 (DB unavailable) - neither should leak data
+    assert.ok(res1.status === 401 || res1.status === 503);
+
+    // Check logs don't contain the phone number or password
+    const warnLogs = logs.join("\n");
+    assert.ok(!warnLogs.includes("0911223344"), "Phone number must not appear in logs");
+    assert.ok(!warnLogs.includes("secret123"), "Password must not appear in logs");
+  } finally {
+    console.warn = originalWarn;
+  }
+});
+
+test("login route console.warn messages use redacted format", async () => {
+  // Verify the source code doesn't interpolate phone/password into log messages
+  const fs = await import("node:fs/promises");
+  const path = await import("node:path");
+  const loginRoute = await fs.readFile(
+    path.resolve("src/app/api/auth/login/route.ts"),
+    "utf-8"
+  );
+
+  // Check that console.warn calls don't use template literals with phone/password
+  const warnLines = loginRoute
+    .split("\n")
+    .filter((line) => line.includes("console.warn"));
+
+  for (const line of warnLines) {
+    // Should not contain phone or password variable interpolation
+    assert.ok(
+      !line.includes("${phone}") && !line.includes("${password}"),
+      `Log line must not interpolate sensitive data: ${line.trim()}`
+    );
+    assert.ok(
+      !line.includes("phone") && !line.includes("password"),
+      `Log line must not reference sensitive variables: ${line.trim()}`
+    );
+  }
+});

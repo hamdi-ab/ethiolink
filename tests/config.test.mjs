@@ -47,14 +47,108 @@ test("config: getBaseUrl extracts host and proto from request headers", () => {
   }
 });
 
-test("config: getAuthSecret returns secret string without throwing", () => {
-  const secret = getAuthSecret();
-  assert.ok(typeof secret === "string" && secret.length > 0);
+test("config: getAuthSecret returns secret string without throwing in development", () => {
+  const originalEnv = { ...process.env };
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  try {
+    process.env.NODE_ENV = "development";
+    delete process.env.AUTH_SECRET;
+
+    const secret = getAuthSecret();
+    assert.ok(typeof secret === "string" && secret.length > 0);
+    assert.ok(secret.includes("dev"), "Should use development fallback");
+  } finally {
+    process.env = originalEnv;
+    process.env.NODE_ENV = originalNodeEnv;
+  }
 });
 
-test("config: getTelemetrySalt returns salt string without throwing", () => {
-  const salt = getTelemetrySalt();
-  assert.ok(typeof salt === "string" && salt.length > 0);
+test("config: getTelemetrySalt returns salt string without throwing in development", () => {
+  const originalEnv = { ...process.env };
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  try {
+    process.env.NODE_ENV = "development";
+    delete process.env.TELEMETRY_SALT;
+
+    const salt = getTelemetrySalt();
+    assert.ok(typeof salt === "string" && salt.length > 0);
+    assert.ok(salt.includes("dev"), "Should use development fallback");
+  } finally {
+    process.env = originalEnv;
+    process.env.NODE_ENV = originalNodeEnv;
+  }
+});
+
+test("config: getAuthSecret throws in production when AUTH_SECRET is missing", () => {
+  const originalEnv = { ...process.env };
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  try {
+    process.env.NODE_ENV = "production";
+    delete process.env.AUTH_SECRET;
+
+    assert.throws(
+      () => getAuthSecret(),
+      /AUTH_SECRET is not configured in production environment/,
+      "Should throw with clear error message"
+    );
+  } finally {
+    process.env = originalEnv;
+    process.env.NODE_ENV = originalNodeEnv;
+  }
+});
+
+test("config: getTelemetrySalt throws in production when TELEMETRY_SALT is missing", () => {
+  const originalEnv = { ...process.env };
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  try {
+    process.env.NODE_ENV = "production";
+    delete process.env.TELEMETRY_SALT;
+
+    assert.throws(
+      () => getTelemetrySalt(),
+      /TELEMETRY_SALT is not configured in production environment/,
+      "Should throw with clear error message"
+    );
+  } finally {
+    process.env = originalEnv;
+    process.env.NODE_ENV = originalNodeEnv;
+  }
+});
+
+test("config: getAuthSecret returns configured secret when provided in production", () => {
+  const originalEnv = { ...process.env };
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  try {
+    process.env.NODE_ENV = "production";
+    process.env.AUTH_SECRET = "test-production-secret-32-chars-minimum";
+
+    const secret = getAuthSecret();
+    assert.strictEqual(secret, "test-production-secret-32-chars-minimum");
+  } finally {
+    process.env = originalEnv;
+    process.env.NODE_ENV = originalNodeEnv;
+  }
+});
+
+test("config: getTelemetrySalt returns configured salt when provided in production", () => {
+  const originalEnv = { ...process.env };
+  const originalNodeEnv = process.env.NODE_ENV;
+
+  try {
+    process.env.NODE_ENV = "production";
+    process.env.TELEMETRY_SALT = "test-production-salt";
+
+    const salt = getTelemetrySalt();
+    assert.strictEqual(salt, "test-production-salt");
+  } finally {
+    process.env = originalEnv;
+    process.env.NODE_ENV = originalNodeEnv;
+  }
 });
 
 test("config: exports expected app constants and default retention days", () => {

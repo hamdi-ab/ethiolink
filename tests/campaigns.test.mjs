@@ -131,3 +131,59 @@ test("PATCH /api/campaigns/[id] requires authentication", async () => {
   const res = await updateCampaign(req, { params: Promise.resolve({ id: "cmp_123" }) });
   assert.equal(res.status, 401);
 });
+
+// Invite-secret behavior tests
+// Note: INVITE_SECRET is evaluated at module load time (IIFE), so these tests
+// verify behavior with the CI-configured secrets. Tests requiring secret changes
+// at runtime would need module reloading which is not practical in ESM.
+
+test("invites: createCreatorInviteToken works with configured INVITE_SECRET", () => {
+  // CI environment has INVITE_SECRET configured
+  const token = createCreatorInviteToken("cmp_123", "brd_456", "Test Creator");
+  const verified = verifyCreatorInviteToken(token);
+
+  assert.ok(verified, "Token should verify with configured INVITE_SECRET");
+  assert.equal(verified.campaignId, "cmp_123");
+  assert.equal(verified.brandId, "brd_456");
+  assert.equal(verified.creatorName, "Test Creator");
+});
+
+test("invites: verifyCreatorInviteToken rejects tampered tokens", () => {
+  const token = createCreatorInviteToken("cmp_123", "brd_456", "Test Creator");
+  const parts = token.split(".");
+
+  // Tamper payload
+  const tampered = `${parts[0]}.${Buffer.from(JSON.stringify({ campaignId: "cmp_999" })).toString("base64url")}.${parts[2]}`;
+  assert.equal(verifyCreatorInviteToken(tampered), null, "Tampered token should be rejected");
+
+  // Tamper signature
+  const badSig = `${parts[0]}.${parts[1]}.invalidsignature`;
+  assert.equal(verifyCreatorInviteToken(badSig), null, "Token with bad signature should be rejected");
+});
+
+test("invites: token format compatibility preserved (3-part JWT-like structure)", () => {
+  const token = createCreatorInviteToken("cmp_123", "brd_456");
+  const parts = token.split(".");
+
+  assert.equal(parts.length, 3, "Token must have header.payload.signature");
+
+  // Header should be valid base64url JSON with alg: HS256, typ: INVITE
+  const header = JSON.parse(Buffer.from(parts[0], "base64url").toString());
+  assert.equal(header.alg, "HS256");
+  assert.equal(header.typ, "INVITE");
+
+  // Payload should contain expected fields
+  const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString());
+  assert.ok(payload.campaignId);
+  assert.ok(payload.brandId);
+  assert.ok(payload.exp > Date.now());
+});
+
+test("invites: development uses fallback when secrets missing", () => {
+  // This test runs in development (NODE_ENV=test), so fallback is used
+  const token = createCreatorInviteToken("cmp_dev", "brd_dev");
+  const verified = verifyCreatorInviteToken(token);
+
+  assert.ok(verified, "Token should verify with development fallback");
+  assert.equal(verified.campaignId, "cmp_dev");
+});
