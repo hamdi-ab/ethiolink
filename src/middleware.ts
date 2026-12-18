@@ -7,31 +7,85 @@ interface SimpleSession {
   exp: number;
 }
 
-function parseSessionToken(token: string): SimpleSession | null {
+const SESSION_COOKIE_NAME = "ethiolink_session";
+
+async function verifySessionSignature(token: string): Promise<SimpleSession | null> {
   try {
     const parts = token.split(".");
     if (parts.length !== 3) return null;
 
-    // Decode base64url payload
-    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split("")
-        .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-        .join("")
+    const [header, body, signature] = parts;
+
+    // Get the auth secret - in middleware we need to read from env
+    const secret = process.env.AUTH_SECRET;
+    if (!secret) {
+      // In production, this should never happen (config.ts throws)
+      // In development, we allow the dev fallback but still verify
+      if (process.env.NODE_ENV === "production") {
+        return null;
+      }
+    }
+
+    // Verify HMAC signature using Web Crypto API (edge-compatible)
+    const encoder = new TextEncoder();
+    const keyData = encoder.encode(secret || "ethiolink-dev-auth-secret-not-for-production-use");
+    const cryptoKey = await crypto.subtle.importKey(
+      "raw",
+      keyData,
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"]
     );
 
+    const data = encoder.encode(`${header}.${body}`);
+    const sigBuffer = base64UrlToBuffer(signature);
+
+    const isValid = await crypto.subtle.verify(
+      "HMAC",
+      cryptoKey,
+      sigBuffer,
+      data
+    );
+
+    if (!isValid) return null;
+
+    // Decode and validate payload
+    const jsonPayload = base64UrlDecode(body);
     const payload = JSON.parse(jsonPayload) as SimpleSession;
+
     if (Date.now() > payload.exp) {
-      return null;
+      return null; // Expired token
     }
+
     return payload;
   } catch {
     return null;
   }
 }
 
-export function middleware(req: NextRequest) {
+function base64UrlToBuffer(base64url: string): ArrayBuffer {
+  const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/");
+  const pad = base64.length % 4 === 0 ? "" : "=".repeat(4 - (base64.length % 4));
+  const binary = atob(base64 + pad);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+function base64UrlDecode(base64url: string): string {
+  const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/");
+  const pad = base64.length % 4 === 0 ? "" : "=".repeat(4 - (base64.length % 4));
+  return decodeURIComponent(
+    atob(base64 + pad)
+      .split("")
+      .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+      .join("")
+  );
+}
+
+export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // Protect brand, admin, and creator routes
@@ -40,8 +94,8 @@ export function middleware(req: NextRequest) {
     pathname.startsWith("/admin") ||
     pathname.startsWith("/creator")
   ) {
-    const token = req.cookies.get("ethiolink_session")?.value;
-    const session = token ? parseSessionToken(token) : null;
+    const token = req.cookies.get(SESSION_COOKIE_NAME)?.value;
+    const session = token ? await verifySessionSignature(token) : null;
 
     if (!session) {
       const loginUrl = new URL("/login", req.url);

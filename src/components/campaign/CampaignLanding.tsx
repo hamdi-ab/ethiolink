@@ -96,14 +96,26 @@ export function CampaignLanding({ campaign }: { campaign: CampaignData }) {
   }, [campaign.slug]);
 
   const handleCopyCode = async () => {
-    sendTelemetry(campaign.slug, "COPY_CODE");
     try {
       if (typeof navigator !== "undefined" && navigator.clipboard) {
         await navigator.clipboard.writeText(campaign.promoCode);
+      } else {
+        // Fallback for older browsers / non-secure contexts
+        const textarea = document.createElement("textarea");
+        textarea.value = campaign.promoCode;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
       }
+      // Only emit telemetry after successful copy
+      sendTelemetry(campaign.slug, "COPY_CODE");
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
+      // Copy failed — do not emit telemetry
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     }

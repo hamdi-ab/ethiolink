@@ -1,9 +1,16 @@
 import crypto from "crypto";
+import { getAuthSecret } from "@/lib/config";
 
-const INVITE_SECRET =
-  process.env.INVITE_SECRET ||
-  process.env.AUTH_SECRET ||
-  "ethiolink-creator-invite-token-secret-production";
+const INVITE_SECRET = (() => {
+  const secret = process.env.INVITE_SECRET || getAuthSecret();
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("INVITE_SECRET (or AUTH_SECRET fallback) is not configured in production environment. Set INVITE_SECRET to a secure random string.");
+    }
+    return "ethiolink-dev-invite-secret-not-for-production-use";
+  }
+  return secret;
+})();
 
 export interface InvitePayload {
   campaignId: string;

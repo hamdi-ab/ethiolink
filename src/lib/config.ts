@@ -50,22 +50,34 @@ export function getBaseUrl(reqHeaders?: Headers | { get(name: string): string | 
 
 /**
  * Returns the session cryptographic secret.
- * Emits a security warning in production environments if a fallback secret is detected.
+ * Production MUST have AUTH_SECRET configured; throws if missing.
+ * Development/test uses an explicit fallback for local iteration only.
  */
 export function getAuthSecret(): string {
   const secret = process.env.AUTH_SECRET;
   if (!secret) {
     if (process.env.NODE_ENV === "production") {
-      console.warn("⚠️ [SECURITY WARNING]: AUTH_SECRET is not configured in production environment! Using fallback key.");
+      throw new Error("AUTH_SECRET is not configured in production environment. Set AUTH_SECRET to a secure random string (min 32 chars).");
     }
-    return "ethiolink-super-secret-auth-key-production-ready";
+    // Explicit development/test fallback — never used in production
+    return "ethiolink-dev-auth-secret-not-for-production-use";
   }
   return secret;
 }
 
 /**
  * Returns the daily telemetry salting secret.
+ * Production MUST have TELEMETRY_SALT configured; throws if missing.
+ * Development/test uses an explicit fallback for local iteration only.
  */
 export function getTelemetrySalt(): string {
-  return process.env.TELEMETRY_SALT || "ethiolink-daily-salt";
+  const salt = process.env.TELEMETRY_SALT;
+  if (!salt) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("TELEMETRY_SALT is not configured in production environment. Set TELEMETRY_SALT to a secure random string.");
+    }
+    // Explicit development/test fallback — never used in production
+    return "ethiolink-dev-telemetry-salt-not-for-production-use";
+  }
+  return salt;
 }
