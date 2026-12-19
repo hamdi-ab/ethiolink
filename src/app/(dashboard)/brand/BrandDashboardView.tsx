@@ -32,7 +32,6 @@ import {
   Download,
   Calendar as CalendarIcon,
   Search,
-  Store,
   Tag,
   Send,
   Phone,
@@ -57,7 +56,6 @@ import {
   BranchHotspotItem,
   CreatorRosterItem,
   PeriodTrends,
-  resolveSaleChannelAndBranch,
   calculateWeeklyVelocity,
   generateSalesCurvePaths,
 } from "./brand-helpers";
@@ -134,7 +132,6 @@ export function BrandDashboardView({
   staffCount,
   staffList = [],
   weeklyVelocity: initialWeeklyVelocity = [],
-  branchHotspots: initialBranchHotspots = [],
   periodTrends,
   creatorRoster = [],
   currentTimestamp,
@@ -378,12 +375,12 @@ export function BrandDashboardView({
   // Dynamic Top Channel Label
   const topChannelInfo = useMemo(() => {
     const list = [
-      { name: "Telegram Mini-App", count: eventsBreakdown.telegram, percent: tgPercent },
-      { name: "In-Store POS (Maps)", count: eventsBreakdown.maps, percent: mapPercent },
+      { name: "Telegram", count: eventsBreakdown.telegram, percent: tgPercent },
+      { name: "Map Link Clicks", count: eventsBreakdown.maps, percent: mapPercent },
       { name: "Direct Calls", count: eventsBreakdown.calls, percent: callPercent },
     ];
     list.sort((a, b) => b.count - a.count);
-    return list[0] || { name: "Telegram Mini-App", count: 0, percent: 0 };
+    return list[0] || { name: "Telegram", count: 0, percent: 0 };
   }, [eventsBreakdown, tgPercent, mapPercent, callPercent]);
 
   // Dynamic Weekly Velocity (filtered or initial)
@@ -401,13 +398,6 @@ export function BrandDashboardView({
   const salesCurveData = useMemo(() => {
     return generateSalesCurvePaths(filteredSales, 540);
   }, [filteredSales]);
-
-  // Dynamic Net ROI Multiple (Attributed Gross / Creator Payouts @ 10%)
-  const estimatedCreatorSpend = totalGrossETB * 0.1;
-  const roiMultiple = useMemo(() => {
-    if (totalGrossETB <= 0) return "0.0";
-    return (totalGrossETB / Math.max(estimatedCreatorSpend, 1)).toFixed(1);
-  }, [totalGrossETB, estimatedCreatorSpend]);
 
   // Unique creators count across portfolio
   const uniqueCreatorsCount = useMemo(() => {
@@ -1054,7 +1044,7 @@ export function BrandDashboardView({
                   <div className="p-2 rounded-lg bg-[#F7F8F5] dark:bg-[#101C18] border border-slate-200/50 dark:border-[#26372F]">
                     <div className="flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-[#78B99D]" />
-                      <span className="text-slate-500 dark:text-[#9BAAA1] text-[11px]">In-Store Maps</span>
+                      <span className="text-slate-500 dark:text-[#9BAAA1] text-[11px]">Map Link Clicks</span>
                     </div>
                     <span className="font-bold text-xs text-slate-800 dark:text-[#F1F5F1] block mt-0.5">
                       {eventsBreakdown.maps.toLocaleString()} ({mapPercent}%)
@@ -1090,7 +1080,7 @@ export function BrandDashboardView({
                       <span className="font-semibold text-slate-900 dark:text-[#F1F5F1]">
                         Transparent Attribution:
                       </span>{" "}
-                      Visits → Telegram direct chats → In-Store redemption at Bole.
+                      Visits → Telegram direct chats → recorded touchpoints.
                       No ad-network cookie reliance.
                     </div>
                   </div>
@@ -1127,12 +1117,6 @@ export function BrandDashboardView({
                 {/* Dynamic Dual-Metric Summary Chips */}
                 <div className="flex items-center gap-5 my-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-[#69756F]" />
-                    <span className="text-xs text-slate-600 dark:text-[#C0CCC4] font-medium">
-                      {formatETB(estimatedCreatorSpend)} Est. Payouts (10%)
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-[#78B99D]" />
                     <span className="text-xs font-semibold text-emerald-700 dark:text-[#78B99D]">
                       {formatETB(totalGrossETB)} Reported Revenue
@@ -1163,18 +1147,6 @@ export function BrandDashboardView({
                         <stop
                           offset="100%"
                           stopColor="#059669"
-                          stopOpacity="0.0"
-                        />
-                      </linearGradient>
-                      <linearGradient id="spendGrad" x1="0" x2="0" y1="0" y2="1">
-                        <stop
-                          offset="0%"
-                          stopColor="#94A3B8"
-                          stopOpacity="0.15"
-                        />
-                        <stop
-                          offset="100%"
-                          stopColor="#94A3B8"
                           stopOpacity="0.0"
                         />
                       </linearGradient>
@@ -1212,20 +1184,6 @@ export function BrandDashboardView({
                       className="dark:stroke-[#26372F]"
                     />
 
-                    {/* Baseline Ad Spend / Payouts Curve */}
-                    <path
-                      d={salesCurveData.spendAreaPath}
-                      fill="url(#spendGrad)"
-                    />
-                    <path
-                      d={salesCurveData.spendStrokePath}
-                      fill="none"
-                      stroke="#94A3B8"
-                      strokeDasharray="3 3"
-                      strokeWidth="2"
-                      className="dark:stroke-[#53605A]"
-                    />
-
                     {/* Dynamic High Attributed Sales Curve */}
                     <path
                       d={salesCurveData.salesAreaPath}
@@ -1258,10 +1216,6 @@ export function BrandDashboardView({
                     />
                   </svg>
 
-                  {/* Floating Milestone Tag */}
-                  <div className="absolute right-2 top-0 bg-[#102F2B] dark:bg-[#0B1512] text-white dark:text-[#83D1A5] px-2.5 py-1 rounded-lg text-[11px] font-semibold font-headline shadow-md border border-emerald-500/30 dark:border-[#264D3A]">
-                    {roiMultiple}x Net ROI
-                  </div>
                 </div>
 
                 {/* Bottom Metric Granularity */}
@@ -1280,14 +1234,6 @@ export function BrandDashboardView({
                     </span>
                     <span className="text-sm font-bold font-headline text-slate-900 dark:text-[#F1F5F1]">
                       {totalRecordedSalesCount} Recorded
-                    </span>
-                  </div>
-                  <div className="p-2 rounded-xl bg-[#F7F8F5] dark:bg-[#101C18] border border-slate-200/50 dark:border-[#26372F]">
-                    <span className="text-[11px] uppercase font-bold text-slate-500 dark:text-[#9BAAA1] block">
-                      Net Multiple
-                    </span>
-                    <span className="text-sm font-bold font-headline text-emerald-600 dark:text-[#78B99D]">
-                      {roiMultiple}x ROI
                     </span>
                   </div>
                 </div>
@@ -1689,7 +1635,7 @@ export function BrandDashboardView({
                       <tr className="text-[11px] font-bold text-slate-500 dark:text-[#9BAAA1] uppercase tracking-wider">
                         <th className="py-2.5 px-3.5 text-left font-bold align-top whitespace-nowrap">Receipt ID</th>
                         <th className="py-2.5 px-3 text-left font-bold align-top">Creator / Campaign</th>
-                        <th className="py-2.5 px-3 text-left font-bold align-top whitespace-nowrap">Channel / Branch</th>
+                        <th className="py-2.5 px-3 text-left font-bold align-top whitespace-nowrap">Sale Notes</th>
                         <th className="py-2.5 px-3 text-left font-bold align-top whitespace-nowrap">Logged Date</th>
                         <th className="py-2.5 px-3 text-right font-bold align-top whitespace-nowrap">Amount</th>
                         <th className="py-2.5 px-3.5 text-right font-bold align-top whitespace-nowrap">Attribution</th>
@@ -1719,12 +1665,6 @@ export function BrandDashboardView({
                             hour: "2-digit",
                             minute: "2-digit",
                           });
-
-                          // Resolve dynamic branch and channel from notes & context
-                          const { branch, channel } = resolveSaleChannelAndBranch(
-                            sale.notes,
-                            sale.campaign.name
-                          );
 
                           return (
                             <tr
@@ -1759,14 +1699,7 @@ export function BrandDashboardView({
                               </td>
                               <td className="py-3 px-3 whitespace-nowrap align-top">
                                 <span className="inline-flex items-center gap-1.5 font-medium text-slate-800 dark:text-[#C0CCC4] text-xs leading-tight">
-                                  {channel === "telegram" ? (
-                                    <Send className="w-3.5 h-3.5 text-[#229ED9] shrink-0" />
-                                  ) : channel === "phone" ? (
-                                    <Phone className="w-3.5 h-3.5 text-amber-500 dark:text-[#F0B85C] shrink-0" />
-                                  ) : (
-                                    <Store className="w-3.5 h-3.5 text-emerald-600 dark:text-[#78B99D] shrink-0" />
-                                  )}
-                                  {branch}
+                                  {sale.notes || "—"}
                                 </span>
                               </td>
                               <td className="py-3 px-3 whitespace-nowrap align-top">
@@ -1831,125 +1764,59 @@ export function BrandDashboardView({
               </div>
             </div>
 
-            {/* Right Panel (5/12 cols): Dynamic Regional & Channel Share */}
+            {/* Right Panel (5/12 cols): Action Tap Distribution */}
             <div className="lg:col-span-5 bg-white dark:bg-[#14211D] rounded-2xl p-6 shadow-xs border border-[#D7DED9]/80 dark:border-[#26372F] flex flex-col justify-between">
               <div className="flex-1 flex flex-col">
                 <div className="flex items-start justify-between">
                   <div>
                     <h2 className="font-headline font-bold text-base text-slate-900 dark:text-[#F1F5F1] leading-tight">
-                      Regional &amp; Channel Share
+                      Action Tap Distribution
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-[#9BAAA1] mt-0.5">
-                      Addis Ababa store branches &amp; deep channels
+                      Aggregate counts of recorded action taps by channel
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange("analytics")}
-                    className="text-xs font-semibold text-emerald-600 dark:text-[#78B99D] hover:underline cursor-pointer"
-                  >
-                    Details
-                  </button>
+                </div>
+
+                {/* Total Action Taps */}
+                <div className="mt-4 flex items-center justify-between">
+                  <span className="text-[11px] text-slate-400 dark:text-[#9BAAA1] font-medium">Total Action Taps</span>
+                  <div className="text-sm font-bold font-mono text-slate-900 dark:text-[#F1F5F1]">
+                    {(eventsBreakdown.telegram + eventsBreakdown.maps + eventsBreakdown.calls).toLocaleString()}
+                  </div>
                 </div>
 
                 {/* Proportional Share Bar */}
-                <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-[#101C18] overflow-hidden flex mt-3.5">
-                  <div style={{ width: `${tgPercent}%` }} className="bg-blue-500 h-full" title={`Telegram ${tgPercent}%`} />
-                  <div style={{ width: `${mapPercent}%` }} className="bg-emerald-500 dark:bg-[#78B99D] h-full" title={`In-Store POS ${mapPercent}%`} />
-                  <div style={{ width: `${callPercent}%` }} className="bg-amber-500 dark:bg-[#F0B85C] h-full" title={`Direct Calls ${callPercent}%`} />
+                <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-[#101C18] overflow-hidden flex mt-5">
+                  <div style={{ width: `${tgPercent}%` }} className="bg-blue-500 h-full" title={`Telegram taps ${tgPercent}%`} />
+                  <div style={{ width: `${mapPercent}%` }} className="bg-emerald-500 dark:bg-[#78B99D] h-full" title={`Map-link taps ${mapPercent}%`} />
+                  <div style={{ width: `${callPercent}%` }} className="bg-amber-500 dark:bg-[#F0B85C] h-full" title={`Direct call taps ${callPercent}%`} />
                 </div>
 
-                {/* Dynamic Channel Share Pill Breakdown */}
+                {/* Dynamic Channel Tap Pill Breakdown */}
                 <div className="flex flex-wrap items-center gap-2 mt-2.5 text-xs">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F7F8F5] dark:bg-[#101C18] border border-transparent dark:border-[#26372F] font-medium text-slate-800 dark:text-[#C0CCC4]">
                     <span className="w-2 h-2 rounded-full bg-blue-500" />
-                    Telegram: <span className="font-bold">{tgPercent}%</span>
+                    Telegram taps: <span className="font-bold">{tgPercent}%</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F7F8F5] dark:bg-[#101C18] border border-transparent dark:border-[#26372F] font-medium text-slate-800 dark:text-[#C0CCC4]">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-[#78B99D]" />
-                    In-Store POS: <span className="font-bold">{mapPercent}%</span>
+                    Map-link taps: <span className="font-bold">{mapPercent}%</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F7F8F5] dark:bg-[#101C18] border border-transparent dark:border-[#26372F] font-medium text-slate-800 dark:text-[#C0CCC4]">
                     <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-[#F0B85C]" />
-                    Direct Calls: <span className="font-bold">{callPercent}%</span>
+                    Direct call taps: <span className="font-bold">{callPercent}%</span>
                   </span>
                 </div>
 
-                {/* Stylized Geographic Location Widget with Addis Ababa background */}
-                <div className="mt-3.5 relative rounded-xl overflow-hidden shadow-xs flex-1 min-h-[200px] group">
-                  <div
-                    className="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-                    style={{
-                      backgroundImage: "url('/images/stitch/addis_ababa_map.jpg')",
-                    }}
-                  />
-                  {/* Minimalist Map Overlay Card */}
-                  <div className="absolute inset-0 bg-[#102F2B]/40 dark:bg-[#0D1714]/65 backdrop-blur-[2px] p-4 flex flex-col justify-between text-white">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 bg-black/60 dark:bg-[#08100E]/80 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide uppercase border border-white/10 dark:border-[#304239]">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 dark:bg-[#83D1A5] animate-pulse" />
-                        Active Hotspots
-                      </span>
-                      <span className="text-xs font-bold text-emerald-300 dark:text-[#78B99D] font-headline">
-                        Addis Ababa Metro
-                      </span>
-                    </div>
-
-                    {/* Dynamic Hotspot Node Tags */}
-                    <div className="space-y-2">
-                      {initialBranchHotspots.length > 0 ? (
-                        initialBranchHotspots.slice(0, 2).map((hotspot) => (
-                          <div
-                            key={hotspot.name}
-                            className="bg-black/65 dark:bg-[#0D1714]/85 backdrop-blur-md p-2 rounded-lg flex items-center justify-between border border-white/10 dark:border-[#304239]"
-                          >
-                            <div className="flex items-center gap-2">
-                              {hotspot.type === "telegram" ? (
-                                <Send className="w-3.5 h-3.5 text-[#229ED9] shrink-0" />
-                              ) : hotspot.type === "phone" ? (
-                                <Phone className="w-3.5 h-3.5 text-amber-400 dark:text-[#F0B85C] shrink-0" />
-                              ) : (
-                                <MapPin className="w-3.5 h-3.5 text-emerald-400 dark:text-[#78B99D] shrink-0" />
-                              )}
-                              <span className="text-xs font-semibold text-white dark:text-[#F1F5F1]">
-                                {hotspot.name}
-                              </span>
-                            </div>
-                            <span className="text-xs font-bold text-emerald-300 dark:text-[#83D1A5]">
-                              {hotspot.sharePercent}% Share
-                            </span>
-                          </div>
-                        ))
-                      ) : (
-                        <>
-                          <div className="bg-black/65 dark:bg-[#0D1714]/85 backdrop-blur-md p-2 rounded-lg flex items-center justify-between border border-white/10 dark:border-[#304239]">
-                            <div className="flex items-center gap-2">
-                              <MapPin className="w-3.5 h-3.5 text-emerald-400 dark:text-[#78B99D] shrink-0" />
-                              <span className="text-xs font-semibold text-white dark:text-[#F1F5F1]">
-                                Bole Flagship (Medhanialem)
-                              </span>
-                            </div>
-                            <span className="text-xs font-bold text-emerald-300 dark:text-[#83D1A5]">
-                              58% Share
-                            </span>
-                          </div>
-
-                          <div className="bg-black/65 dark:bg-[#0D1714]/85 backdrop-blur-md p-2 rounded-lg flex items-center justify-between border border-white/10 dark:border-[#304239]">
-                            <div className="flex items-center gap-2">
-                              <Store className="w-3.5 h-3.5 text-amber-400 dark:text-[#F0B85C] shrink-0" />
-                              <span className="text-xs font-semibold text-white dark:text-[#F1F5F1]">
-                                Piassa Roastery Hub
-                              </span>
-                            </div>
-                            <span className="text-xs font-bold text-amber-300 dark:text-[#F0C36F]">
-                              28% Share
-                            </span>
-                          </div>
-                        </>
-                      )}
-                    </div>
+                {/* Empty state when no taps recorded */}
+                {(eventsBreakdown.total === 0) && (
+                  <div className="mt-5 p-3 rounded-xl bg-[#F7F8F5] dark:bg-[#101C18] border border-slate-200/60 dark:border-[#26372F]">
+                    <span className="text-[11px] text-slate-500 dark:text-[#9BAAA1]">
+                      No action taps recorded yet. Telegram clicks, map-link clicks, and direct call clicks will appear here as events are collected.
+                    </span>
                   </div>
-                </div>
+                )}
               </div>
 
               {/* Settlement Footer */}
@@ -1958,13 +1825,6 @@ export function BrandDashboardView({
                   <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-[#78B99D]" />
                   <span>Merchant-reported data • Not independently verified</span>
                 </div>
-                <a
-                  href="/api/analytics?format=csv"
-                  download
-                  className="text-[11px] font-semibold text-emerald-600 dark:text-[#78B99D] hover:underline cursor-pointer"
-                >
-                  Export Branch Audit
-                </a>
               </div>
             </div>
           </div>

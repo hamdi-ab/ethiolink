@@ -263,7 +263,7 @@ async function BrandServerView() {
       weeklyVelocity = calculateWeeklyVelocity(recentSales, now);
 
       // Calculate dynamic branch and regional hotspots
-      branchHotspots = calculateBranchHotspots(recentSales, eventsBreakdown);
+      branchHotspots = calculateBranchHotspots(recentSales);
 
       // Calculate period-over-period trends
       let currentSalesSum = 0;
@@ -316,7 +316,7 @@ async function BrandServerView() {
       campaigns = [];
       recentSales = [];
       weeklyVelocity = calculateWeeklyVelocity([], new Date());
-      branchHotspots = calculateBranchHotspots([], eventsBreakdown);
+      branchHotspots = calculateBranchHotspots([]);
     }
   }
 

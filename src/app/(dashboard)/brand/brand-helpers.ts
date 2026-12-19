@@ -39,33 +39,6 @@ export interface SalesTimelinePoint {
 }
 
 /**
- * Resolves the operational branch or channel from sale notes or campaign context.
- */
-export function resolveSaleChannelAndBranch(
-  notes?: string | null,
-  campaignName?: string
-): { branch: string; channel: "pos" | "telegram" | "phone" } {
-  const noteLower = (notes || "").toLowerCase();
-  const campLower = (campaignName || "").toLowerCase();
-
-  if (noteLower.includes("piassa") || campLower.includes("piassa")) {
-    return { branch: "Piassa Roastery POS", channel: "pos" };
-  }
-  if (noteLower.includes("telegram") || noteLower.includes("bot") || campLower.includes("telegram")) {
-    return { branch: "Telegram Mini-App", channel: "telegram" };
-  }
-  if (noteLower.includes("phone") || noteLower.includes("call") || noteLower.includes("hotline")) {
-    return { branch: "Direct Hotline Order", channel: "phone" };
-  }
-  if (noteLower.includes("kazanchis") || campLower.includes("kazanchis")) {
-    return { branch: "Kazanchis Hub POS", channel: "pos" };
-  }
-
-  // Default to Bole Flagship POS for store attribution
-  return { branch: "Bole Flagship POS", channel: "pos" };
-}
-
-/**
  * Calculates 5 sequential 7-day velocity buckets ending at baseDate (W1 to W5).
  */
 export function calculateWeeklyVelocity(
@@ -140,73 +113,22 @@ export function calculateWeeklyVelocity(
 }
 
 /**
- * Derives regional and channel hotspots from recorded sales notes and events.
+ * Derives operational branch hotspots from recorded sales notes.
+ *
+ * NOTE: The database does not store structured branch or channel information
+ * on sales records. Sale notes are free-text merchant-entered fields, so any
+ * branch/channel attribution derived from them would be a guess, not structured
+ * data. This function intentionally returns an empty array until structured
+ * branch/channel fields are added to the schema (out of scope for Package D).
+ *
+ * No schema changes or migrations are made in this PR.
  */
 export function calculateBranchHotspots(
-  sales: Array<{ amountETB: number | string; notes?: string | null }>,
-  eventsBreakdown: { telegram: number; calls: number; maps: number; promoCopies: number; total: number }
+  _sales: Array<{ amountETB: number | string; notes?: string | null }>
 ): BranchHotspotItem[] {
-  const branchMap = new Map<string, { amountETB: number; count: number; type: "store" | "telegram" | "phone" }>();
-
-  // Initialize primary expected locations
-  branchMap.set("Bole Flagship (Medhanialem)", { amountETB: 0, count: 0, type: "store" });
-  branchMap.set("Piassa Roastery Hub", { amountETB: 0, count: 0, type: "store" });
-  branchMap.set("Telegram Mini-App Channel", { amountETB: 0, count: 0, type: "telegram" });
-
-  let totalSalesAmount = 0;
-
-  for (const sale of sales) {
-    const amt = Number(sale.amountETB) || 0;
-    totalSalesAmount += amt;
-    const note = (sale.notes || "").toLowerCase();
-
-    if (note.includes("piassa")) {
-      const curr = branchMap.get("Piassa Roastery Hub")!;
-      curr.amountETB += amt;
-      curr.count += 1;
-    } else if (note.includes("telegram") || note.includes("bot")) {
-      const curr = branchMap.get("Telegram Mini-App Channel")!;
-      curr.amountETB += amt;
-      curr.count += 1;
-    } else {
-      const curr = branchMap.get("Bole Flagship (Medhanialem)")!;
-      curr.amountETB += amt;
-      curr.count += 1;
-    }
-  }
-
-  const result: BranchHotspotItem[] = [];
-
-  for (const [name, data] of branchMap.entries()) {
-    let sharePercent = 0;
-    if (totalSalesAmount > 0) {
-      sharePercent = Math.round((data.amountETB / totalSalesAmount) * 100);
-    } else if (eventsBreakdown.total > 0) {
-      // Fallback to event distribution if no sales yet
-      if (data.type === "telegram") {
-        sharePercent = Math.round((eventsBreakdown.telegram / eventsBreakdown.total) * 100);
-      } else if (name.includes("Bole")) {
-        sharePercent = Math.round((eventsBreakdown.maps / eventsBreakdown.total) * 100);
-      } else {
-        sharePercent = Math.round((eventsBreakdown.calls / eventsBreakdown.total) * 100);
-      }
-    } else {
-      // Defaults when zero events and sales
-      sharePercent = name.includes("Bole") ? 58 : name.includes("Telegram") ? 28 : 14;
-    }
-
-    result.push({
-      name,
-      channelName: data.type === "telegram" ? "Telegram Bot" : "In-Store POS",
-      type: data.type,
-      sharePercent: Math.max(5, sharePercent),
-      amountETB: data.amountETB,
-      salesCount: data.count,
-    });
-  }
-
-  // Sort descending by share percentage
-  return result.sort((a, b) => b.sharePercent - a.sharePercent);
+  // No structured branch/channel data is stored on sales records.
+  // Returning empty results rather than inferring from free-text notes.
+  return [];
 }
 
 /**
@@ -218,8 +140,6 @@ export function generateSalesCurvePaths(
 ): {
   salesAreaPath: string;
   salesStrokePath: string;
-  spendAreaPath: string;
-  spendStrokePath: string;
   peakPoint: { x: number; y: number };
   maxETB: number;
 } {
@@ -232,8 +152,6 @@ export function generateSalesCurvePaths(
     return {
       salesAreaPath: `M 0 ${bottomBaseline} L ${width} ${bottomBaseline} L 0 ${bottomBaseline} Z`,
       salesStrokePath: `M 0 ${bottomBaseline} L ${width} ${bottomBaseline}`,
-      spendAreaPath: `M 0 ${bottomBaseline} L ${width} ${bottomBaseline} L 0 ${bottomBaseline} Z`,
-      spendStrokePath: `M 0 ${bottomBaseline} L ${width} ${bottomBaseline}`,
       peakPoint: { x: width, y: bottomBaseline },
       maxETB: 0,
     };
@@ -296,11 +214,6 @@ export function generateSalesCurvePaths(
 
   const areaPath = `${strokePath} L ${width} 160 L 0 160 Z`;
 
-  // Ad Spend guide line (e.g. baseline creator payout ~ 10% of revenue or modest budget)
-  const spendPeakY = bottomBaseline - (availableHeight * 0.25);
-  const spendStrokePath = `M 0 ${bottomBaseline} Q ${width * 0.5} ${bottomBaseline - 15}, ${width} ${spendPeakY}`;
-  const spendAreaPath = `${spendStrokePath} L ${width} 160 L 0 160 Z`;
-
   const peakPoint = {
     x: points[points.length - 1].x,
     y: points[points.length - 1].y,
@@ -309,8 +222,6 @@ export function generateSalesCurvePaths(
   return {
     salesAreaPath: areaPath,
     salesStrokePath: strokePath,
-    spendAreaPath,
-    spendStrokePath,
     peakPoint,
     maxETB: totalAmount,
   };

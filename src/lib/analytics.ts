@@ -105,9 +105,11 @@ export function calculateFunnelMetrics(
       ? Math.round((totalClicks / pageViews) * 1000) / 10
       : 0;
 
+  // PRD §8.6: sales conversion rate = recorded sales / estimated unique visitors × 100
+  // Denominator is estimated unique visitors, not page views.
   const salesConversionRate =
-    pageViews > 0
-      ? Math.round((salesCount / pageViews) * 1000) / 10
+    uniqueVisitors > 0
+      ? Math.round((salesCount / uniqueVisitors) * 1000) / 10
       : 0;
 
   const aovETB =
