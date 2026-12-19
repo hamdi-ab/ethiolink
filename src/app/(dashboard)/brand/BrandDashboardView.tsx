@@ -132,7 +132,6 @@ export function BrandDashboardView({
   staffCount,
   staffList = [],
   weeklyVelocity: initialWeeklyVelocity = [],
-  branchHotspots: initialBranchHotspots = [],
   periodTrends,
   creatorRoster = [],
   currentTimestamp,
