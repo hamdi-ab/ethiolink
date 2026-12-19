@@ -58,6 +58,26 @@ test("calculateBranchHotspots returns empty array — no structured branch/chann
   assert.equal(hotspots.length, 0, "No structured branch/channel attribution inferred from free-text notes");
 });
 
+test("calculateBranchHotspots contains no hardcoded Bole or Piassa branch names", () => {
+  const hotspots = calculateBranchHotspots([
+    { amountETB: 1000, notes: "Piassa store POS" },
+  ]);
+  const names = hotspots.map((h) => h.name);
+  assert.ok(!names.includes("Bole Flagship (Medhanialem)"), "No hardcoded Bole Flagship fallback");
+  assert.ok(!names.includes("Piassa Roastery Hub"), "No hardcoded Piassa Roastery Hub fallback");
+  assert.equal(names.length, 0, "No branch names at all when structured data unavailable");
+});
+
+test("calculateBranchHotspots contains no hardcoded 58% or 28% geographic shares", () => {
+  const hotspots = calculateBranchHotspots([
+    { amountETB: 1000, notes: "Piassa store POS" },
+  ]);
+  const shares = hotspots.map((h) => h.sharePercent);
+  assert.ok(!shares.includes(58), "No hardcoded 58% share");
+  assert.ok(!shares.includes(28), "No hardcoded 28% share");
+  assert.equal(shares.length, 0, "No shares at all when structured data unavailable");
+});
+
 test("calculateBranchHotspots returns empty array when no sales have identifiable branches", () => {
   const hotspots = calculateBranchHotspots([
     { amountETB: 1000, notes: "Walk-in customer" },

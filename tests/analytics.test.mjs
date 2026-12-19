@@ -268,3 +268,42 @@ test("calculateFunnelMetrics handles zero action taps safely", () => {
   assert.equal(result.clickThroughRate, 0);
   assert.equal(result.salesConversionRate, 0);
 });
+
+// Package D: MAP_CLICK events are counted as map-link taps, not as in-store sales or POS conversions.
+// Map clicks are action taps only — they never contribute to salesCount or revenue.
+test("calculateFunnelMetrics treats map clicks as taps, not in-store sales", () => {
+  const events = [
+    { eventType: "MAP_CLICK", visitorId: "v1" },
+    { eventType: "MAP_CLICK", visitorId: "v2" },
+    { eventType: "MAP_CLICK", visitorId: "v3" },
+  ];
+  const sales = [{ amountETB: 100 }];
+
+  const result = calculateFunnelMetrics(events, sales);
+
+  assert.equal(result.mapClicks, 3, "3 map-link taps recorded");
+  assert.equal(result.salesCount, 1, "1 sale recorded separately");
+  assert.equal(result.totalClicks, 3, "Total taps equals map clicks only");
+  assert.notEqual(result.mapClicks, result.salesCount, "Map taps != sales count (taps are not sales)");
+});
+
+// Package D: Action tap percentages are shares of total taps with safe zero handling
+test("calculateFunnelMetrics computes tap percentages as shares of total taps", () => {
+  const events = [
+    { eventType: "TELEGRAM_CLICK", visitorId: "v1" },
+    { eventType: "TELEGRAM_CLICK", visitorId: "v2" },
+    { eventType: "MAP_CLICK", visitorId: "v3" },
+    { eventType: "CALL_CLICK", visitorId: "v4" },
+  ];
+
+  const result = calculateFunnelMetrics(events, []);
+
+  assert.equal(result.totalClicks, 4);
+  const tgPct = Math.round((result.telegramClicks / result.totalClicks) * 100);
+  const mapPct = Math.round((result.mapClicks / result.totalClicks) * 100);
+  const callPct = Math.round((result.callClicks / result.totalClicks) * 100);
+  assert.equal(tgPct, 50, "Telegram taps are 50% of total taps");
+  assert.equal(mapPct, 25, "Map taps are 25% of total taps");
+  assert.equal(callPct, 25, "Call taps are 25% of total taps");
+  assert.equal(tgPct + mapPct + callPct, 100, "Tap shares sum to 100%");
+});
